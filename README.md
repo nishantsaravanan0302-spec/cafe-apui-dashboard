@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Café Apuí: Inventory Intelligence Dashboard
 
 A fictional, browser-only dashboard for inventory exceptions, expiry/quality-review dates, FEFO analysis, buyer follow-ups, and illustrative route costs. The app does not load or use the real Excel exports in the workspace.
@@ -34,3 +35,6 @@ For FEFO, packaged coffee uses expiry dates; green coffee uses quality-review da
 ## Boundaries
 
 No Omie integration, messaging, reservation, production database, authentication, server-side file processing, autonomous pricing/discount/disposal, automatic customer outreach, or complete demand forecasting is included. Uploaded data exists only in in-memory session state. The original workspace workbooks are preserved but are not imported into this prototype.
+=======
+# cafe-apui-dashboard
+>>>>>>> 479bb920565f220d1d9899b61cacaa483995f4a1
