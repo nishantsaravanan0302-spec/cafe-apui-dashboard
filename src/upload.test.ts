@@ -1,8 +1,39 @@
 import { describe, expect, it } from 'vitest'
-import { autoMapHeaders, parseFlexibleDate, parseUploadFile, rejectedRowsCsv, uploadTemplates, validateInventoryUpload } from './upload'
+import { autoMapHeaders, parseFlexibleDate, parseUploadFile, rejectedRowsCsv, uploadTemplates, validateInventoryUpload, validateSalesUpload } from './upload'
 import * as XLSX from 'xlsx'
+import { sampleInventory } from './sample-data'
+import { aggregateSales, buildWeeks } from './rules'
 
 describe('local upload helpers', () => {
+  it('maps Portuguese sales headers without confusing quantity and revenue', () => {
+    expect(autoMapHeaders(['data venda', 'tipo', 'quantidade', 'valor liquido'], 'sales')).toMatchObject({ date: 'data venda', productType: 'tipo', units: 'quantidade', netRevenue: 'valor liquido' })
+    expect(autoMapHeaders(['data', 'vendas', 'receita'], 'sales')).toMatchObject({ date: 'data', units: 'vendas', netRevenue: 'receita' })
+    expect(autoMapHeaders(['data', 'quantidade', 'faturamento'], 'sales').netRevenue).toBe('faturamento')
+    expect(uploadTemplates.sales.rows).toHaveLength(3)
+  })
+
+  it('validates sales by row and aggregates valid dates into inclusive weeks', () => {
+    const mapping = { date: 'date', productType: 'type', sku: 'sku', units: 'units', netRevenue: 'revenue' }
+    const rows = [
+      { date: '23/09/2026', type: 'packaged', units: '2', revenue: '480' },
+      { date: '2026-09-29', sku: 'CA-R500', units: '3', revenue: '720' },
+      { date: '2026-09-22', type: 'green', units: '4', revenue: '' },
+      { date: '2026-10-01', type: 'green', units: '1', revenue: '3' },
+      { date: 'not-a-date', type: 'green', units: '1', revenue: '3' },
+      { date: '2026-09-29', sku: 'UNKNOWN', units: '1', revenue: '3' },
+      { date: '2026-09-29', type: 'green', units: '-1', revenue: '3' },
+      { date: '2026-09-29', type: 'green', units: 'bad', revenue: '-3' },
+      { date: '2026-09-29', type: 'green', units: '1', revenue: 'bad' },
+    ]
+    const result = validateSalesUpload(rows, mapping, sampleInventory, '2026-09-29')
+    expect(result.validRows).toHaveLength(3)
+    expect(result.warningRows).toMatchObject([{ rowNumber: 5, message: expect.stringContaining('ignored') }])
+    expect(result.rejectedRows.map((row) => row.rowNumber)).toEqual([6, 7, 8, 9, 9, 10])
+    expect(result.dateAssumptions[0]).toContain('DD/MM/YYYY')
+    const weeks = aggregateSales(result.validRows, buildWeeks('2026-09-29', 12))
+    expect(weeks[11].packaged).toEqual({ units: 5, revenue: 1200 })
+    expect(weeks[10].green).toEqual({ units: 4, revenue: null })
+  })
   it('auto-maps common English and Portuguese headers', () => {
     const mapping = autoMapHeaders(['Lote', 'Código', 'Produto', 'Tipo', 'Local', 'Validade', 'Saldo', 'Reservado', 'Unidade'], 'inventory')
     expect(mapping.lot).toBe('Lote')

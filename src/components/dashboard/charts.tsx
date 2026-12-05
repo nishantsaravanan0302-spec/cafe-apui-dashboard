@@ -60,14 +60,14 @@ function selectableBar<T>(options: BarOptions<T>) {
   }
 }
 
-function valueLabel(light: boolean) {
+function valueLabel(light: boolean, suffix = '') {
   return function Label({ x, y, width, height, value }: LabelProps) {
     const [nx, ny, nw, nh] = [x, y, width, height].map(Number)
     const amount = Number(value)
     if (!amount || !(nw > 0) || !(nh > 0)) return null
     const horizontal = nw >= nh
-    if ((horizontal ? nw : nh) < 26 || nh < 15) return null
-    return <text className="bar-value" x={nx + nw / 2} y={ny + nh / 2} textAnchor="middle" dominantBaseline="central" style={{ fill: light ? '#fff' : '#1f2933' }}>{formatNumber(amount)}</text>
+    if ((horizontal ? nw : nh) < (suffix ? 36 : 26) || nh < (suffix ? 8 : 15)) return null
+    return <text className="bar-value" x={nx + nw / 2} y={ny + nh / 2} textAnchor="middle" dominantBaseline="central" style={{ fill: light ? '#fff' : '#1f2933', fontSize: suffix ? 10 : undefined }}>{suffix ? `${amount.toFixed(1)}${suffix}` : formatNumber(amount)}</text>
   }
 }
 
@@ -126,7 +126,7 @@ export function ExpiryChart({
 
   return (
     <ChartTile
-      className="span-4"
+      className="span-5"
       title="How soon does stock expire?"
       subtitle="Available stock by days until expiry or quality review"
       summary={`Available stock by days remaining. ${rows.map(describe).join('. ')}.`}
@@ -154,7 +154,7 @@ export function ExpiryChart({
         <ResponsiveContainer width="100%" height={CHART_HEIGHT} initialDimension={{ width: 360, height: CHART_HEIGHT }}>
           <BarChart data={rows} margin={{ top: 8, right: 6, bottom: 0, left: -18 }} barCategoryGap="22%">
             <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
-            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: 'var(--line)' }} tick={{ fontSize: 11, fill: 'var(--muted)' }} interval={0} />
+            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: 'var(--line)' }} tick={{ fontSize: 11, fill: 'var(--muted)' }} interval="preserveStartEnd" minTickGap={5} />
             <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} allowDecimals={false} />
             {TYPES.map((type) => (
               <Bar key={type} dataKey={type} stackId="stock" isAnimationActive={false} shape={common(type)}>
@@ -174,8 +174,13 @@ export function LocationChart({
   rows, selected, onSelect, units, activeType, onToggleType,
 }: SharedChartProps & { rows: LocationRow[]; selected: string | null; onSelect: (key: string) => void }) {
   const [hover, setHover] = useState<string | null>(null)
+  const [percentage, setPercentage] = useState(false)
+  const totals = { packaged: rows.reduce((sum, row) => sum + row.packaged, 0), green: rows.reduce((sum, row) => sum + row.green, 0) }
+  const share = (row: LocationRow, type: InventoryProductType) => totals[type] > 0 && !units[type].includes(' / ') ? row[type] / totals[type] * 100 : null
+  const percentText = (value: number | null) => value === null ? 'n/a' : `${value.toFixed(1)}%`
+  const chartRows = rows.map((row) => ({ ...row, packagedShare: share(row, 'packaged'), greenShare: share(row, 'green') }))
   const describe = (row: LocationRow) =>
-    `${row.label}: ${row.packaged} ${units.packaged} packaged and ${row.green} ${units.green} green coffee available; ${row.packagedReserved} ${units.packaged} and ${row.greenReserved} ${units.green} reserved`
+    `${row.label}: ${row.packaged} ${units.packaged} packaged${percentage ? ` (${percentText(share(row, 'packaged'))} of packaged stock)` : ''} and ${row.green} ${units.green} green coffee${percentage ? ` (${percentText(share(row, 'green'))} of green stock)` : ''} available; ${row.packagedReserved} ${units.packaged} and ${row.greenReserved} ${units.green} reserved`
   const shape = (type: InventoryProductType) => selectableBar<LocationRow>({
     keyOf: (row) => row.key, describe, fill: () => FILL[type], selected, onSelect, onHover: setHover,
   })
@@ -185,37 +190,37 @@ export function LocationChart({
     <ChartTile
       className="span-4"
       title="Where is the stock?"
-      subtitle="Available stock by location"
-      summary={`Available stock by location. ${rows.map(describe).join('. ')}.`}
-      legend={<TypeLegend units={units} activeType={activeType} onToggle={onToggleType} />}
+      subtitle={percentage ? 'Share of each product type across locations' : 'Available stock by location'}
+      summary={`Available stock by location${percentage ? ', as a percentage of each product type' : ''}. ${rows.map(describe).join('. ')}.`}
+      legend={<><div className="sales-modes" role="group" aria-label="Location stock metric"><button type="button" aria-pressed={!percentage} onClick={() => setPercentage(false)}>Quantity</button><button type="button" aria-pressed={percentage} onClick={() => setPercentage(true)}>Percentage</button></div><TypeLegend units={units} activeType={activeType} onToggle={onToggleType} /></>}
       readout={hovered
-        ? <><strong>{hovered.label}</strong>: {hovered.packaged ? `${formatNumber(hovered.packaged)} ${units.packaged} (${formatNumber(hovered.packagedReserved)} reserved)` : ''}{hovered.packaged && hovered.green ? ' + ' : ''}{hovered.green ? `${formatNumber(hovered.green)} ${units.green} (${formatNumber(hovered.greenReserved)} reserved)` : ''}. Lots: {lotsText([...hovered.packagedLots, ...hovered.greenLots])}.</>
-        : <>{rows.length} {rows.length === 1 ? 'location' : 'locations'}. Reserved stock is shown on hover or focus. Select a bar to filter.</>}
+        ? <><strong>{hovered.label}</strong>: {hovered.packaged ? `${formatNumber(hovered.packaged)} ${units.packaged}${percentage ? ` (${percentText(share(hovered, 'packaged'))})` : ''} (${formatNumber(hovered.packagedReserved)} reserved)` : ''}{hovered.packaged && hovered.green ? ' + ' : ''}{hovered.green ? `${formatNumber(hovered.green)} ${units.green}${percentage ? ` (${percentText(share(hovered, 'green'))})` : ''} (${formatNumber(hovered.greenReserved)} reserved)` : ''}. Lots: {lotsText([...hovered.packagedLots, ...hovered.greenLots])}.</>
+        : <>{percentage ? 'Percentages use separate totals for each product type. ' : ''}{rows.length} {rows.length === 1 ? 'location' : 'locations'}. Reserved stock is shown on hover or focus. Select a bar to filter.</>}
       table={
         <table className="data-table">
-          <thead><tr><th>Location</th><th className="numeric">{TYPE_LABEL.packaged} ({units.packaged})</th><th className="numeric">{TYPE_LABEL.green} ({units.green})</th><th className="numeric">Reserved</th></tr></thead>
+          <thead><tr><th>Location</th><th className="numeric">{TYPE_LABEL.packaged} ({percentage ? '%' : units.packaged})</th><th className="numeric">{TYPE_LABEL.green} ({percentage ? '%' : units.green})</th><th className="numeric">Reserved</th></tr></thead>
           <tbody>
             {rows.map((row) => (
               <tr key={row.key}>
                 <th scope="row"><FilterCell active={selected === row.key} onClick={() => onSelect(row.key)}>{row.label}</FilterCell></th>
-                <td className="numeric">{row.packaged}</td><td className="numeric">{row.green}</td>
+                <td className="numeric">{percentage ? percentText(share(row, 'packaged')) : row.packaged}</td><td className="numeric">{percentage ? percentText(share(row, 'green')) : row.green}</td>
                 <td className="numeric">{[row.packagedReserved ? `${row.packagedReserved} ${units.packaged}` : '', row.greenReserved ? `${row.greenReserved} ${units.green}` : ''].filter(Boolean).join(' + ') || '0'}</td>
               </tr>
             ))}
-            <tr className="total-row"><th scope="row">Total</th><td className="numeric">{rows.reduce((sum, row) => sum + row.packaged, 0)}</td><td className="numeric">{rows.reduce((sum, row) => sum + row.green, 0)}</td><td /></tr>
+            <tr className="total-row"><th scope="row">Total</th><td className="numeric">{percentage ? percentText(totals.packaged && !units.packaged.includes(' / ') ? 100 : null) : totals.packaged}</td><td className="numeric">{percentage ? percentText(totals.green && !units.green.includes(' / ') ? 100 : null) : totals.green}</td><td /></tr>
           </tbody>
         </table>
       }
     >
       {!rows.length ? <p className="chart-empty">No locations in this view.</p> : (
         <ResponsiveContainer width="100%" height={CHART_HEIGHT} initialDimension={{ width: 360, height: CHART_HEIGHT }}>
-          <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 10, bottom: 0, left: 0 }} barCategoryGap="24%">
+          <BarChart data={percentage ? chartRows : rows} layout="vertical" margin={{ top: 4, right: 10, bottom: 0, left: 0 }} barCategoryGap="24%">
             <CartesianGrid horizontal={false} stroke="var(--chart-grid)" />
-            <XAxis type="number" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} allowDecimals={false} />
+            <XAxis type="number" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: 'var(--muted)' }} allowDecimals={false} domain={percentage ? [0, 100] : undefined} tickFormatter={percentage ? (value: number) => `${value}%` : undefined} />
             <YAxis type="category" dataKey="label" width={112} tickLine={false} axisLine={{ stroke: 'var(--line)' }} tick={{ fontSize: 12, fill: 'var(--ink)' }} interval={0} />
             {TYPES.map((type) => (
-              <Bar key={type} dataKey={type} stackId="stock" isAnimationActive={false} shape={shape(type)}>
-                <LabelList dataKey={type} content={valueLabel(true)} />
+              <Bar key={type} dataKey={percentage ? `${type}Share` : type} stackId={percentage ? undefined : 'stock'} barSize={percentage ? Math.min(12, Math.max(2, (150 / Math.max(1, rows.length) - 4) / 2)) : undefined} isAnimationActive={false} shape={shape(type)}>
+                <LabelList dataKey={percentage ? `${type}Share` : type} content={valueLabel(true, percentage ? '%' : '')} />
               </Bar>
             ))}
           </BarChart>

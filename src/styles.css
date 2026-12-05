@@ -506,3 +506,14 @@ body { background: var(--canvas); }
 @media (max-width: 700px) { .app-footer { width: calc(100% - 24px); } }
 /* Keep visually-hidden text inside scroll containers so it cannot widen the page. */
 .table-frame, .tile-table, .tile { position: relative; }
+
+.span-7 { grid-column: span 7; }
+.sales-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; }
+.sales-modes { display: inline-flex; border: 1px solid #cbd4da; border-radius: 4px; overflow: hidden; }
+.tile > .sales-modes { align-self: flex-start; }
+.sales-modes button { padding: 5px 8px; border: 0; border-right: 1px solid #cbd4da; color: #43515c; background: white; font-size: 12px; }
+.sales-modes button:last-child { border-right: 0; }
+.sales-modes button[aria-pressed="true"] { color: white; background: #315d73; }
+.sales-modes button:disabled { opacity: .45; }
+.sales-tooltip { padding: 8px; border: 1px solid var(--line); background: white; font-size: 12px; }
+@media (max-width: 1050px) { .span-7 { grid-column: span 1; } }

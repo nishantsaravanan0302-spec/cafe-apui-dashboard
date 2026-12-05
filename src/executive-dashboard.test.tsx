@@ -19,20 +19,23 @@ function kpi(label: string) {
   return within(screen.getByRole('heading', { name: label, level: 3 }).closest('article')!)
 }
 
-const uploaded: DashboardDataset = { ...sampleDataset, isSample: false, customers: null, orders: null, routeCosts: null, transferAssumptions: [], pilotMeasures: null }
+const uploaded: DashboardDataset = { ...sampleDataset, isSample: false, sales: null, customers: null, orders: null, routeCosts: null, transferAssumptions: [], pilotMeasures: null }
 
 describe('executive overview', () => {
   it('shows the headline and the six key figures from the sample data', () => {
     renderDashboard()
     expect(screen.getByRole('heading', { name: 'Executive overview', level: 1 })).toBeInTheDocument()
-    expect(screen.getByText('3 batches expire within 30 days and 1 record is blocked by missing dates.')).toBeInTheDocument()
+    expect(screen.getByText('Revenue is flat (+0.8% versus the previous four weeks) while 458 units, worth about R$ 387.420 at sample prices, sit within 60 days of their expiry or quality-review date.')).toBeInTheDocument()
+    expect(kpi('Revenue, last 4 weeks').getByText('R$ 223.980')).toBeInTheDocument()
+    expect(kpi('Revenue, last 4 weeks').getByText(/R\$ 222.240/)).toBeInTheDocument()
+    expect(kpi('Units sold, last 4 weeks').getByText('247 boxes')).toBeInTheDocument()
+    expect(kpi('Units sold, last 4 weeks').getByText('122 bags')).toBeInTheDocument()
+    expect(kpi('Stock cover').getByText('5.9 wk boxes')).toBeInTheDocument()
+    expect(kpi('Stock cover').getByText('16.7 wk bags')).toBeInTheDocument()
     expect(kpi('Stock at expiry risk').getByText('458 units')).toBeInTheDocument()
-    expect(kpi('Stock at expiry risk').getByText('208 boxes by expiry date · 250 bags by quality-review date')).toBeInTheDocument()
+    expect(kpi('Stock at expiry risk').getByText(/208 boxes by expiry date/)).toHaveTextContent('R$ 387.420')
     expect(kpi('Urgent batches').getByText('3')).toBeInTheDocument()
-    expect(kpi('Blocked records').getByText(/CA25037 · 54 boxes/)).toBeInTheDocument()
-    expect(kpi('Data completeness').getByText('75%')).toBeInTheDocument()
-    expect(kpi('Stock already reserved').getByText('70 boxes')).toBeInTheDocument()
-    expect(kpi('Stock already reserved').getByText('85 bags')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /Blocked records|Data completeness|Stock already reserved/ })).not.toBeInTheDocument()
     expect(kpi('Overdue follow-ups').getByText('2')).toBeInTheDocument()
     expect(screen.getByText('Sample data only')).toBeInTheDocument()
   })
@@ -42,6 +45,8 @@ describe('executive overview', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Green coffee \(bags\)/ })[0])
     expect(kpi('Urgent batches').getByText('0')).toBeInTheDocument()
     expect(kpi('Stock at expiry risk').getByText('250 units')).toBeInTheDocument()
+    expect(kpi('Revenue, last 4 weeks').getByText('R$ 164.700')).toBeInTheDocument()
+    expect(kpi('Revenue, last 4 weeks').getByText(/\+1.7%/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Remove filter Series: Green coffee/ })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
@@ -49,6 +54,8 @@ describe('executive overview', () => {
 
     fireEvent.click(screen.getAllByRole('button', { name: /Packaged \(boxes\)/ })[0])
     expect(kpi('Stock at expiry risk').getByText('208 units')).toBeInTheDocument()
+    expect(kpi('Revenue, last 4 weeks').getByText('R$ 59.280')).toBeInTheDocument()
+    expect(kpi('Revenue, last 4 weeks').getByText(/-1.6%/)).toBeInTheDocument()
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(kpi('Stock at expiry risk').getByText('458 units')).toBeInTheDocument()
   })
@@ -74,15 +81,65 @@ describe('executive overview', () => {
 
   it('offers each chart as a table with totals', () => {
     renderDashboard()
-    fireEvent.click(screen.getAllByRole('button', { name: 'View as table' })[0])
-    const table = within(screen.getByRole('group', { name: 'How soon does stock expire?' })).getByRole('table')
+    const tile = within(screen.getByRole('group', { name: 'How soon does stock expire?' }))
+    fireEvent.click(tile.getByRole('button', { name: 'View as table' }))
+    const table = tile.getByRole('table')
     expect(within(table).getByRole('row', { name: /Total 416 510/ })).toBeInTheDocument()
+  })
+
+  it('shows each location as a share of its own product type without mixing units', () => {
+    renderDashboard()
+    const tile = within(screen.getByRole('group', { name: 'Where is the stock?' }))
+    fireEvent.click(tile.getByRole('button', { name: 'Percentage' }))
+    expect(tile.getByRole('button', { name: 'Percentage' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(tile.getByRole('button', { name: 'View as table' }))
+    expect(tile.getByRole('row', { name: /São Paulo DC 64.9% 0.0%/ })).toBeInTheDocument()
+    expect(tile.getByRole('row', { name: /Apuí Warehouse 0.0% 60.8%/ })).toBeInTheDocument()
+    expect(tile.getByRole('row', { name: /Manaus Hub 21.6% 39.2%/ })).toBeInTheDocument()
+    fireEvent.click(tile.getByRole('button', { name: 'São Paulo DC' }))
+    expect(screen.getByRole('button', { name: /Remove filter Chart location: São Paulo DC/ })).toBeInTheDocument()
+    expect(tile.getByRole('row', { name: /São Paulo DC 64.9%/ })).toBeInTheDocument()
+    fireEvent.click(tile.getByRole('button', { name: 'Quantity' }))
+    expect(tile.getByRole('row', { name: /São Paulo DC 270 0/ })).toBeInTheDocument()
+  })
+
+  it('shows n/a rather than a percentage for an empty product type', () => {
+    renderDashboard()
+    fireEvent.change(screen.getByLabelText('Product type'), { target: { value: 'packaged' } })
+    const tile = within(screen.getByRole('group', { name: 'Where is the stock?' }))
+    fireEvent.click(tile.getByRole('button', { name: 'Percentage' }))
+    fireEvent.click(tile.getByRole('button', { name: 'View as table' }))
+    expect(tile.getByRole('row', { name: /Total 100.0% n\/a/ })).toBeInTheDocument()
+    expect(tile.queryByText(/NaN|Infinity/)).not.toBeInTheDocument()
+  })
+
+  it('shows all twelve sales weeks and keeps sales unchanged by location filters', () => {
+    renderDashboard()
+    const tile = within(screen.getByRole('group', { name: 'Are sales growing?' }))
+    expect(tile.getByText(/12-week total R\$ 678.150/)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Location'), { target: { value: 'Apuí Warehouse' } })
+    expect(kpi('Revenue, last 4 weeks').getByText('R$ 223.980')).toBeInTheDocument()
+    fireEvent.click(tile.getByRole('button', { name: 'View as table' }))
+    expect(tile.getAllByRole('row')).toHaveLength(13)
+    expect(tile.getByText('29 Sep 2026')).toBeInTheDocument()
+  })
+
+  it('shows units but hides monetary figures when uploaded revenue is incomplete', () => {
+    const today = new Date()
+    const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+    renderDashboard({ ...uploaded, sales: [{ date, productType: 'packaged', units: 10, netRevenue: null }] })
+    expect(screen.queryByRole('heading', { name: 'Revenue, last 4 weeks' })).not.toBeInTheDocument()
+    expect(kpi('Units sold, last 4 weeks').getByText('10 boxes')).toBeInTheDocument()
+    expect(screen.getAllByText(/Net revenue not supplied/).length).toBeGreaterThan(0)
+    expect(kpi('Stock at expiry risk').queryByText(/R\$/)).not.toBeInTheDocument()
   })
 
   it('lists the five top batches and expands the full issue list on request', () => {
     renderDashboard()
     const top = within(screen.getByRole('heading', { name: 'Which batches need attention first?' }).closest('section')!)
-    expect(top.getAllByRole('link').map((link) => link.textContent)).toEqual(['CA25037', 'CA25009', 'CA25031', 'CA25014', 'GC26007'])
+    expect(top.queryByText(/missing|blocked|data gap/i)).not.toBeInTheDocument()
+    expect(top.queryByText('CA25037')).not.toBeInTheDocument()
+    expect(top.getByText('CA25009')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Issues detected' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /View all issues/ }))
     expect(screen.getByRole('heading', { name: 'Issues detected' })).toBeInTheDocument()
@@ -113,11 +170,12 @@ describe('executive overview', () => {
     expect(screen.queryByText('122 boxes')).not.toBeInTheDocument()
   })
 
-  it('adds an inventory value figure only when unit cost was uploaded', () => {
+  it('does not use unit cost or sample sales for uploaded inventory', () => {
     renderDashboard(uploaded)
-    expect(screen.queryByRole('heading', { name: 'Inventory value at risk' })).not.toBeInTheDocument()
-    cleanupAndRender({ ...uploaded, inventory: uploaded.inventory.map((batch) => ({ ...batch, unitCost: 10 })) })
-    expect(screen.getByRole('heading', { name: 'Inventory value at risk' })).toBeInTheDocument()
+    expect(kpi('Revenue, last 4 weeks').getAllByText('n/a').length).toBeGreaterThan(0)
+    expect(kpi('Stock cover').getByText('n/a')).toBeInTheDocument()
+    expect(screen.queryByText(/R\$ 678.150/)).not.toBeInTheDocument()
+    expect(screen.getByText(/No sales history loaded/)).toBeInTheDocument()
   })
 
   it('uses no action wording', () => {
@@ -125,8 +183,3 @@ describe('executive overview', () => {
     expect(container.textContent).not.toMatch(/\b(recommend\w*|approve|escalate|assign|you should|please|next action|take action|prototype)\b/i)
   })
 })
-
-function cleanupAndRender(dataset: DashboardDataset) {
-  document.body.innerHTML = ''
-  renderDashboard(dataset)
-}

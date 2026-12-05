@@ -9,8 +9,92 @@ import type {
   Severity,
   Thresholds,
   TransferAssumption,
+  SalesRecord,
+  InventoryProductType,
 } from './model'
-import { formatDate } from './format'
+import { formatDate, formatSalesMoney } from './format'
+
+export interface SalesWeek {
+  start: string
+  end: string
+  packaged: { units: number; revenue: number | null }
+  green: { units: number; revenue: number | null }
+}
+
+export function buildWeeks(referenceDate: string, count = 12) {
+  const end = parseIsoDate(referenceDate)
+  if (!end || !Number.isInteger(count) || count <= 0) return []
+  return Array.from({ length: count }, (_, index) => {
+    const weekEnd = new Date(end.getTime() - (count - index - 1) * 7 * 86_400_000)
+    return { start: new Date(weekEnd.getTime() - 6 * 86_400_000).toISOString().slice(0, 10), end: weekEnd.toISOString().slice(0, 10) }
+  })
+}
+
+export function aggregateSales(sales: SalesRecord[], weeks: ReturnType<typeof buildWeeks>): SalesWeek[] {
+  return weeks.map((week) => {
+    const totals = (type: InventoryProductType) => {
+      const records = sales.filter((row) => row.productType === type && row.date >= week.start && row.date <= week.end)
+      const units = records.reduce((sum, row) => sum + (Number.isFinite(row.units) && row.units >= 0 ? row.units : 0), 0)
+      const revenue = records.some((row) => row.netRevenue === null || !Number.isFinite(row.netRevenue) || row.netRevenue < 0)
+        ? null : records.reduce((sum, row) => sum + (row.netRevenue ?? 0), 0)
+      return { units, revenue }
+    }
+    return { ...week, packaged: totals('packaged'), green: totals('green') }
+  })
+}
+
+export function trailing4VsPrior4(values: number[]) {
+  const current = values.slice(-4).reduce((sum, value) => sum + value, 0)
+  const prior = values.slice(-8, -4).reduce((sum, value) => sum + value, 0)
+  const change = prior > 0 ? (current - prior) / prior * 100 : null
+  return { current: Number.isFinite(current) ? current : 0, prior: Number.isFinite(prior) ? prior : 0, change: change !== null && Number.isFinite(change) ? change : null }
+}
+
+export function movingAverage(values: number[], period = 4) {
+  return values.map((_, index) => index + 1 < period ? null : values.slice(index + 1 - period, index + 1).reduce((sum, value) => sum + value, 0) / period)
+}
+
+export function averageNetPrice(sales: SalesRecord[], type: InventoryProductType, weeks: ReturnType<typeof buildWeeks>) {
+  const relevant = sales.filter((row) => row.productType === type && weeks.some((week) => row.date >= week.start && row.date <= week.end))
+  if (!relevant.length || relevant.some((row) => row.netRevenue === null)) return null
+  const units = relevant.reduce((sum, row) => sum + row.units, 0)
+  const revenue = relevant.reduce((sum, row) => sum + (row.netRevenue ?? 0), 0)
+  return units > 0 && Number.isFinite(revenue / units) && revenue >= 0 ? revenue / units : null
+}
+
+export function stockCover(batches: InventoryBatch[], weeks: SalesWeek[], type: InventoryProductType) {
+  const sold = trailing4VsPrior4(weeks.map((week) => week[type].units)).current
+  const sellable = batches.filter((batch) => batch.productType === type && !requiredBatchGaps(batch).length)
+  const validUnits = type === 'packaged' ? ['box', 'boxes', 'caixa', 'caixas'] : ['bag', 'bags', 'saco', 'sacos', 'saca', 'sacas']
+  if (sellable.some((batch) => !validUnits.includes(batch.unit.trim().toLowerCase()))) return null
+  const available = sellable
+    .reduce((sum, batch) => sum + Math.max(0, batch.availableQuantity), 0)
+  const cover = sold > 0 ? available / (sold / 4) : null
+  return cover !== null && Number.isFinite(cover) ? cover : null
+}
+
+export function salesValueAtRisk(batches: InventoryBatch[], sales: SalesRecord[], weeks: ReturnType<typeof buildWeeks>, referenceDate: string, thresholds: Thresholds) {
+  const risky = atRiskBatches(batches, referenceDate, thresholds)
+  let total = 0
+  for (const type of ['packaged', 'green'] as const) {
+    const typeBatches = risky.filter((batch) => batch.productType === type)
+    const validUnits = type === 'packaged' ? ['box', 'boxes', 'caixa', 'caixas'] : ['bag', 'bags', 'saco', 'sacos', 'saca', 'sacas']
+    if (typeBatches.some((batch) => !validUnits.includes(batch.unit.trim().toLowerCase()))) return null
+    const quantity = typeBatches.reduce((sum, batch) => sum + batch.availableQuantity, 0)
+    if (!quantity) continue
+    const price = averageNetPrice(sales, type, weeks)
+    if (price === null) return null
+    total += quantity * price
+  }
+  return sales.length && Number.isFinite(total) ? total : null
+}
+
+export function salesHeadline(change: number | null, quantity: number, value: number | null, days: number, sample: boolean) {
+  const trend = change === null ? 'unavailable' : Math.abs(change) <= 2 ? 'flat' : change > 0 ? 'up' : 'down'
+  const comparison = change === null ? '' : ` (${change >= 0 ? '+' : ''}${change.toFixed(1)}% versus the previous four weeks)`
+  const worth = value === null ? '' : `, worth about ${formatSalesMoney(value)}${sample ? ' at sample prices' : ' at average net prices'},`
+  return `Revenue is ${trend}${comparison} while ${quantity} units${worth} sit within ${days} days of their expiry or quality-review date.`
+}
 
 export const severityOrder: Record<Severity, number> = { Urgent: 0, Review: 1, Info: 2 }
 

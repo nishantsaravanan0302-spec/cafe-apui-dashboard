@@ -67,7 +67,7 @@ function Pair({ label, unit, rows, pick, format }: { label: string; unit: string
 export function RouteTile({ rows, note, hasRoutes, isSample }: { rows: RouteRow[]; note: string; hasRoutes: boolean; isSample: boolean }) {
   const navigate = useNavigate()
   return (
-    <section className="tile span-3" aria-labelledby="routes-title">
+    <section className="tile span-5" aria-labelledby="routes-title">
       <header className="tile-header">
         <div>
           <h2 id="routes-title" className="tile-title">How do the routes compare?</h2>

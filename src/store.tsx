@@ -8,6 +8,7 @@ import type {
   DashboardDataset,
   Thresholds,
   TransferAssumption,
+  SalesRecord,
 } from './model'
 
 export const defaultThresholds: Thresholds = {
@@ -26,6 +27,7 @@ interface DashboardStoreValue {
   applyCustomers: (rows: CustomerRecord[]) => void
   applyOrders: (rows: OrderScenario[]) => void
   applyRouteCosts: (rows: CostRoute[]) => void
+  applySales: (rows: SalesRecord[]) => void
   updateRouteCost: (index: number, patch: Partial<CostRoute>) => void
   updateTransfer: (index: number, patch: Partial<TransferAssumption>) => void
   resetToSample: () => void
@@ -43,17 +45,18 @@ export function DashboardProvider({ children, initialDataset = sampleDataset }: 
   const [referenceDate, setReferenceDate] = useState(initialDataset.isSample ? SAMPLE_REFERENCE_DATE : todayIso())
   const [thresholds, setThresholds] = useState(defaultThresholds)
 
-  function applyRows<K extends 'inventory' | 'customers' | 'orders' | 'routeCosts'>(
+  function applyRows<K extends 'inventory' | 'customers' | 'orders' | 'routeCosts' | 'sales'>(
     key: K,
-    rows: K extends 'inventory' ? InventoryBatch[] : K extends 'customers' ? CustomerRecord[] : K extends 'orders' ? OrderScenario[] : CostRoute[],
+    rows: K extends 'inventory' ? InventoryBatch[] : K extends 'customers' ? CustomerRecord[] : K extends 'orders' ? OrderScenario[] : K extends 'sales' ? SalesRecord[] : CostRoute[],
   ) {
     setDataset((current) => {
       const base = current.isSample
-        ? { ...current, isSample: false, inventory: [], customers: null, orders: null, routeCosts: null, transferAssumptions: [], pilotMeasures: null }
+        ? { ...current, isSample: false, inventory: [], customers: null, orders: null, routeCosts: null, sales: null, transferAssumptions: [], pilotMeasures: null }
         : current
       if (key === 'inventory') return { ...base, inventory: rows as InventoryBatch[] }
       if (key === 'customers') return { ...base, customers: rows as CustomerRecord[] }
       if (key === 'orders') return { ...base, orders: rows as OrderScenario[] }
+      if (key === 'sales') return { ...base, sales: rows as SalesRecord[] }
       const routeCosts = rows as CostRoute[]
       const transferAssumptions = routeCosts
         .filter((route) => route.from && route.to && Number.isFinite(route.transitDays) && route.transitDays >= 0)
@@ -102,6 +105,7 @@ export function DashboardProvider({ children, initialDataset = sampleDataset }: 
     applyCustomers: (rows) => applyRows('customers', rows),
     applyOrders: (rows) => applyRows('orders', rows),
     applyRouteCosts,
+    applySales: (rows) => applyRows('sales', rows),
     updateRouteCost,
     updateTransfer,
     resetToSample,

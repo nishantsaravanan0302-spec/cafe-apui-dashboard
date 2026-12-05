@@ -3,7 +3,10 @@ import Papa from 'papaparse'
 import { createFileRoute } from '@tanstack/react-router'
 import { AlertTriangle, Download, FileSpreadsheet, RotateCcw, Upload } from 'lucide-react'
 import { InlineNotice, PageHeading, Panel, TableFrame } from '../components/ui'
-import type { CostRoute, CustomerRecord, InventoryBatch, OrderScenario } from '../model'
+import type { CostRoute, CustomerRecord, InventoryBatch, OrderScenario, SalesRecord } from '../model'
+import { aggregateSales, buildWeeks } from '../rules'
+import { formatDate } from '../format'
+import { formatBRL } from '../costs'
 import { useDashboardStore } from '../store'
 import {
   autoMapHeaders,
@@ -21,7 +24,7 @@ export const Route = createFileRoute('/upload')({
 })
 
 function UploadRoute() {
-  const { dataset, thresholds, applyInventory, applyCustomers, applyOrders, applyRouteCosts, resetToSample, setThreshold } = useDashboardStore()
+  const { dataset, referenceDate, thresholds, applyInventory, applyCustomers, applyOrders, applyRouteCosts, applySales, resetToSample, setThreshold } = useDashboardStore()
   const [datasetType, setDatasetType] = useState<UploadDatasetType>('inventory')
   const [fileName, setFileName] = useState('')
   const [headers, setHeaders] = useState<string[]>([])
@@ -32,7 +35,7 @@ function UploadRoute() {
   const [dragging, setDragging] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const schema = uploadSchemas[datasetType]
-  const validation = useMemo(() => rows.length ? validateRows(datasetType, rows, mapping) : null, [datasetType, rows, mapping])
+  const validation = useMemo(() => rows.length ? validateRows(datasetType, rows, mapping, dataset.isSample ? [] : dataset.inventory, referenceDate) : null, [datasetType, rows, mapping, dataset.isSample, dataset.inventory, referenceDate])
 
   async function loadFile(file: File) {
     setError('')
@@ -87,6 +90,7 @@ function UploadRoute() {
     if (datasetType === 'customers') applyCustomers(validation.validRows as CustomerRecord[])
     if (datasetType === 'orders') applyOrders(validation.validRows as OrderScenario[])
     if (datasetType === 'routeCosts') applyRouteCosts(validation.validRows as CostRoute[])
+    if (datasetType === 'sales') applySales(validation.validRows as SalesRecord[])
     setNotice(`${validation.validRows.length} valid ${datasetType} rows applied in this browser session. Rejected rows were not imported.`)
   }
 
@@ -111,6 +115,7 @@ function UploadRoute() {
     `Customers: ${dataset.customers?.length ?? 'not loaded'}`,
     `Orders: ${dataset.orders?.length ?? 'not loaded'}`,
     `Route costs: ${dataset.routeCosts?.length ?? 'not loaded'}`,
+    `Sales: ${dataset.sales?.length ?? 'not loaded'}`,
   ]
 
   return (
@@ -126,7 +131,7 @@ function UploadRoute() {
       <Panel title="Upload and validate a file" description="Maximum file size 5 MB · .csv or .xlsx · first worksheet is read">
         <div className="upload-controls">
           <label>Dataset<select value={datasetType} onChange={(event) => { setDatasetType(event.target.value as UploadDatasetType); setFileName(''); setHeaders([]); setRows([]); setMapping({}); setError(''); setNotice('') }}>
-            <option value="inventory">Inventory batches (required)</option><option value="customers">Customers (optional)</option><option value="orders">Orders for FEFO (optional)</option><option value="routeCosts">Route costs (optional)</option>
+            <option value="inventory">Inventory batches (required)</option><option value="customers">Customers (optional)</option><option value="orders">Orders for FEFO (optional)</option><option value="routeCosts">Route costs (optional)</option><option value="sales">Sales history (optional)</option>
           </select></label>
           <button type="button" className="button button-subtle" onClick={downloadTemplate}><Download size={15} /> Download {datasetType} template</button>
         </div>
@@ -157,13 +162,17 @@ function UploadRoute() {
           </section>
 
           {validation && <section className="validation-section" aria-labelledby="validation-title">
-            <div className="subsection-heading"><div><h3 id="validation-title">Validation report</h3><p>Errors reject rows; warnings are retained and shown.</p></div><span>{rows.length} source rows</span></div>
+            <div className="subsection-heading"><div><h3 id="validation-title">Validation report</h3><p>{datasetType === 'sales' ? 'Errors reject rows; sales outside the 12-week window are ignored with a warning.' : 'Errors reject rows; warnings are retained and shown.'}</p></div><span>{rows.length} source rows</span></div>
             <div className="validation-counts"><ValidationCount label="Valid" count={validation.validRows.length} tone="safe" /><ValidationCount label="Warnings" count={validation.warningRows.length} tone="review" /><ValidationCount label="Rejected" count={validation.rejectedRows.length} tone="urgent" /></div>
             {validation.dateAssumptions.length > 0 && <div className="validation-messages"><strong>Date assumptions</strong>{validation.dateAssumptions.map((item) => <p key={item}>{item}</p>)}</div>}
             {validation.warningRows.length > 0 && <div className="validation-messages"><strong>Warnings</strong>{validation.warningRows.slice(0, 30).map((item, index) => <p key={`${item.rowNumber}-${index}`}>Row {item.rowNumber}: {item.message}</p>)}</div>}
             {validation.rejectedRows.length > 0 && <div className="validation-messages validation-errors"><strong>Rejected rows</strong>{validation.rejectedRows.slice(0, 30).map((item, index) => <p key={`${item.rowNumber}-${index}`}>Row {item.rowNumber}: {item.message}</p>)}<button type="button" className="button button-subtle" onClick={downloadRejectedRows}><Download size={14} /> Download rejected rows</button></div>}
             <button type="button" className="button button-primary" disabled={!validation.validRows.length} onClick={applyValidRows}>Apply data · {validation.validRows.length} valid rows</button>
           </section>}
+
+          {datasetType === 'sales' && validation && <section className="mapping-section"><h3>Weekly sales preview</h3><TableFrame><table className="data-table"><thead><tr><th>Week ending</th><th>Boxes</th><th>Bags</th><th>Net revenue</th></tr></thead><tbody>
+            {aggregateSales(validation.validRows as SalesRecord[], buildWeeks(referenceDate, 12)).map((week) => <tr key={week.end}><td>{formatDate(week.end)}</td><td>{week.packaged.units}</td><td>{week.green.units}</td><td>{week.packaged.revenue === null || week.green.revenue === null ? 'Not supplied' : formatBRL(week.packaged.revenue + week.green.revenue)}</td></tr>)}
+          </tbody></table></TableFrame></section>}
 
           <Panel title="Parsed row preview" description={`Showing the first ${Math.min(rows.length, 20)} rows of ${rows.length}.`}>
             <TableFrame><table className="data-table"><thead><tr>{headers.map((header) => <th key={header}>{header}</th>)}</tr></thead><tbody>

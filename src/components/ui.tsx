@@ -26,7 +26,7 @@ export type ChipTone = 'urgent' | 'review' | 'safe' | 'neutral'
 
 /** Status is always conveyed by a symbol and text as well as colour. */
 export function StatusChip({ tone, children }: { tone: ChipTone; children: ReactNode }) {
-  const mark = tone === 'urgent' ? '!' : tone === 'review' ? '?' : tone === 'safe' ? '✓' : '–'
+  const mark = children === 'Up' ? '↑' : children === 'Down' ? '↓' : children === 'Flat' ? '≈' : tone === 'urgent' ? '!' : tone === 'review' ? '?' : tone === 'safe' ? '✓' : '–'
   return <span className={`chip chip-${tone}`}><span aria-hidden="true">{mark}</span>{children}</span>
 }
 

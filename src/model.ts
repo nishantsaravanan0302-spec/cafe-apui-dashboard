@@ -76,6 +76,13 @@ export interface PilotMeasures {
   reportingHoursBefore: number
 }
 
+export interface SalesRecord {
+  date: string
+  productType: InventoryProductType
+  units: number
+  netRevenue: number | null
+}
+
 export interface DashboardDataset {
   isSample: boolean
   inventory: InventoryBatch[]
@@ -84,6 +91,7 @@ export interface DashboardDataset {
   routeCosts: CostRoute[] | null
   transferAssumptions: TransferAssumption[]
   pilotMeasures: PilotMeasures | null
+  sales: SalesRecord[] | null
 }
 
 export interface Thresholds {

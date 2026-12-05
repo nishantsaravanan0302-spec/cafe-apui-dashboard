@@ -8,10 +8,12 @@ import type {
   UploadFieldDefinition,
   UploadValidationResult,
   UploadValidationRow,
+  SalesRecord,
 } from './model'
+import { buildWeeks } from './rules'
 
-export type UploadDatasetType = 'inventory' | 'customers' | 'orders' | 'routeCosts'
-export type UploadedRows = InventoryBatch[] | CustomerRecord[] | OrderScenario[] | CostRoute[]
+export type UploadDatasetType = 'inventory' | 'customers' | 'orders' | 'routeCosts' | 'sales'
+export type UploadedRows = InventoryBatch[] | CustomerRecord[] | OrderScenario[] | CostRoute[] | SalesRecord[]
 
 export interface ParsedUpload {
   fileName: string
@@ -40,7 +42,7 @@ export const uploadSchemas: Record<UploadDatasetType, UploadFieldDefinition[]> =
     { key: 'reservedQuantity', label: 'Reserved quantity', required: true, description: 'Quantity reserved for existing demand.', synonyms: ['reserved', 'reserved quantity', 'reservado', 'reservada', 'reservations'] },
     { key: 'totalQuantity', label: 'Total quantity (optional)', required: false, description: 'Optional on-hand total for reservation consistency checks.', synonyms: ['total', 'total quantity', 'on hand', 'on hand quantity', 'quantidade total'] },
     { key: 'unit', label: 'Unit', required: true, description: 'For example boxes, bags, or units; never inferred.', synonyms: ['unit', 'uom', 'unidade', 'un', 'measure'] },
-    { key: 'unitCost', label: 'Unit cost (optional)', required: false, description: 'Cost per unit in your own currency; enables the value-at-risk figure on the Overview.', synonyms: ['unit cost', 'cost per unit', 'cost', 'custo unitario', 'custo unitário', 'custo'] },
+    { key: 'unitCost', label: 'Unit cost (optional)', required: false, description: 'Optional cost per unit from the source file.', synonyms: ['unit cost', 'cost per unit', 'cost', 'custo unitario', 'custo unitário', 'custo'] },
     { key: 'cropYear', label: 'Crop year', required: false, description: 'Green coffee crop year.', synonyms: ['crop year', 'harvest year', 'safra', 'ano safra', 'ano da safra'] },
     { key: 'qualityGrade', label: 'Quality grade', required: false, description: 'Green coffee grade.', synonyms: ['quality grade', 'grade', 'quality', 'qualidade', 'classificacao', 'classificação'] },
     { key: 'cuppingApproved', label: 'Cupping approved', required: false, description: 'true/false or yes/no.', synonyms: ['cupping approved', 'cupping', 'approved', 'aprovacao cupping', 'aprovação cupping'] },
@@ -81,9 +83,24 @@ export const uploadSchemas: Record<UploadDatasetType, UploadFieldDefinition[]> =
     { key: 'handlingSteps', label: 'Handling steps', required: true, description: 'Number of handling steps.', synonyms: ['handling', 'handling steps', 'manuseio', 'etapas manuseio'] },
     { key: 'transitDays', label: 'Transit days', required: true, description: 'Transit time in days.', synonyms: ['transit', 'transit days', 'prazo', 'dias transito', 'dias trânsito'] },
   ],
+  sales: [
+    { key: 'date', label: 'Date or week ending', required: true, description: 'Sale date or week ending, YYYY-MM-DD or DD/MM/YYYY.', synonyms: ['date', 'week ending', 'sales date', 'data', 'data venda', 'data vendas'] },
+    { key: 'productType', label: 'Product type', required: false, description: 'Packaged or green; required when SKU is not supplied.', synonyms: ['product type', 'type', 'tipo', 'tipo produto'] },
+    { key: 'sku', label: 'SKU', required: false, description: 'Inventory SKU, used when product type is not supplied.', synonyms: ['sku', 'product code', 'codigo', 'código'] },
+    { key: 'units', label: 'Units sold', required: true, description: 'Non-negative quantity sold: boxes for packaged coffee, bags for green coffee.', synonyms: ['units', 'units sold', 'quantity', 'quantidade', 'venda', 'vendas'] },
+    { key: 'netRevenue', label: 'Net revenue (R$)', required: false, description: 'Optional non-negative net revenue in Brazilian reais.', synonyms: ['net revenue', 'revenue', 'sales revenue', 'receita', 'faturamento', 'valor liquido', 'valor líquido'] },
+  ],
 }
 
 export const uploadTemplates: Record<UploadDatasetType, { headers: string[]; rows: string[][] }> = {
+  sales: {
+    headers: ['date', 'productType', 'sku', 'units', 'netRevenue'],
+    rows: [
+      ['2026-09-15', 'packaged', '', '60', '14400'],
+      ['2026-09-22', 'green', '', '32', '43200'],
+      ['2026-09-29', 'packaged', '', '66', '15840'],
+    ],
+  },
   inventory: {
     headers: ['lot', 'sku', 'product', 'productType', 'location', 'detailedInventoryLocation', 'dateType', 'date', 'manufacturingDate', 'availableQuantity', 'reservedQuantity', 'totalQuantity', 'unit', 'unitCost', 'cropYear', 'qualityGrade', 'cuppingApproved', 'qualitySheet', 'samplesAvailable'],
     rows: [
@@ -391,9 +408,46 @@ export function validateRouteCostUpload(rows: Array<Record<string, unknown>>, ma
   return { validRows, warningRows, rejectedRows, dateAssumptions: [] }
 }
 
-export function validateRows(dataset: UploadDatasetType, rows: Array<Record<string, unknown>>, mapping: Record<string, string>) {
+export function validateSalesUpload(rows: Array<Record<string, unknown>>, mapping: Record<string, string>, inventory: InventoryBatch[], referenceDate: string): UploadValidationResult<SalesRecord> {
+  const validRows: SalesRecord[] = []
+  const warningRows: UploadValidationRow[] = []
+  const rejectedRows: UploadValidationRow[] = []
+  const dateAssumptions: string[] = []
+  const weeks = buildWeeks(referenceDate, 12)
+  rows.forEach((row, index) => {
+    const rowNumber = index + 2
+    const errors: string[] = []
+    const date = parseFlexibleDate(getValue(row, mapping, 'date'))
+    const rawType = text(getValue(row, mapping, 'productType'))
+    const sku = text(getValue(row, mapping, 'sku'))
+    const matches = inventory.filter((batch) => batch.sku.toLowerCase() === sku.toLowerCase())
+    const types = [...new Set(matches.map((batch) => batch.productType))]
+    const type = rawType ? productType(rawType) : types.length === 1 ? types[0] : null
+    const units = number(getValue(row, mapping, 'units'))
+    const rawRevenue = text(getValue(row, mapping, 'netRevenue'))
+    const revenue = rawRevenue ? number(getValue(row, mapping, 'netRevenue')) : null
+    if (!date.iso) errors.push('Date is unparseable; use YYYY-MM-DD or DD/MM/YYYY.')
+    if (!type) errors.push(rawType ? 'Product type must be packaged or green.' : 'SKU not found in inventory or has ambiguous product types.')
+    if (units === null || units < 0 || units > Number.MAX_SAFE_INTEGER) errors.push('Units must be a non-negative number within the supported range.')
+    if (rawRevenue && (revenue === null || revenue < 0 || revenue > Number.MAX_SAFE_INTEGER)) errors.push('Net revenue must be a non-negative number within the supported range.')
+    if (date.assumption) dateAssumptions.push(`Row ${rowNumber}: ${date.assumption}`)
+    if (errors.length) {
+      errors.forEach((message) => rejectedRows.push({ rowNumber, severity: 'error', message, source: row }))
+      return
+    }
+    if (!weeks.length || date.iso! < weeks[0].start || date.iso! > weeks[weeks.length - 1].end) {
+      warningRows.push({ rowNumber, severity: 'warning', message: 'Outside the 12-week window; row ignored.', source: row })
+      return
+    }
+    validRows.push({ date: date.iso!, productType: type!, units: units!, netRevenue: revenue })
+  })
+  return { validRows, warningRows, rejectedRows, dateAssumptions }
+}
+
+export function validateRows(dataset: UploadDatasetType, rows: Array<Record<string, unknown>>, mapping: Record<string, string>, inventory: InventoryBatch[] = [], referenceDate = '') {
   if (dataset === 'inventory') return validateInventoryUpload(rows, mapping)
   if (dataset === 'customers') return validateCustomerUpload(rows, mapping)
   if (dataset === 'orders') return validateOrderUpload(rows, mapping)
+  if (dataset === 'sales') return validateSalesUpload(rows, mapping, inventory, referenceDate)
   return validateRouteCostUpload(rows, mapping)
 }

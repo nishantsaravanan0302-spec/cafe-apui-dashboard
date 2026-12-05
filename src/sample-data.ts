@@ -139,4 +139,13 @@ export const sampleDataset: DashboardDataset = {
   routeCosts: sampleCostRoutes,
   transferAssumptions: sampleTransferAssumptions,
   pilotMeasures: samplePilotMeasures,
+  sales: [
+    ['2026-07-14', 62, 32], ['2026-07-21', 66, 30], ['2026-07-28', 60, 34],
+    ['2026-08-04', 64, 31], ['2026-08-11', 68, 29], ['2026-08-18', 63, 33],
+    ['2026-08-25', 59, 30], ['2026-09-01', 61, 28], ['2026-09-08', 57, 31],
+    ['2026-09-15', 60, 29], ['2026-09-22', 64, 32], ['2026-09-29', 66, 30],
+  ].flatMap(([date, boxes, bags]) => [
+    { date: date as string, productType: 'packaged' as const, units: boxes as number, netRevenue: (boxes as number) * 240 },
+    { date: date as string, productType: 'green' as const, units: bags as number, netRevenue: (bags as number) * 1350 },
+  ]),
 }

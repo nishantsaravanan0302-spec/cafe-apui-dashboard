@@ -29,10 +29,8 @@ export function ChartTile({ title, subtitle, summary, readout, legend, table, cl
       </header>
       <p id={`${headingId}-summary`} className="sr-only">{summary}</p>
       {legend}
-      {asTable ? <div className="tile-table">{table}</div> : <>
-        <div className="chart-area">{children}</div>
-        <p className="chart-readout" aria-live="polite">{readout}</p>
-      </>}
+      {asTable ? <div className="tile-table">{table}</div> : <div className="chart-area">{children}</div>}
+      <p className="chart-readout" aria-live="polite">{readout}</p>
     </section>
   )
 }

@@ -7,6 +7,7 @@ function StoreProbe() {
   return <div>
     <output data-testid="badge">{dataset.isSample ? 'sample' : 'uploaded'}</output>
     <output data-testid="customers">{dataset.customers?.length ?? 'empty'}</output>
+    <output data-testid="sales">{dataset.sales?.length ?? 'empty'}</output>
     <output data-testid="reference-date">{referenceDate}</output>
     <button onClick={() => applyInventory([])}>Apply uploaded inventory</button>
     <button onClick={resetToSample}>Reset sample</button>
@@ -23,6 +24,7 @@ describe('in-memory dashboard data store', () => {
 
     expect(screen.getByTestId('badge')).toHaveTextContent('uploaded')
     expect(screen.getByTestId('customers')).toHaveTextContent('empty')
+    expect(screen.getByTestId('sales')).toHaveTextContent('empty')
     expect(screen.getByTestId('reference-date')).not.toHaveTextContent('2026-09-29')
   })
 

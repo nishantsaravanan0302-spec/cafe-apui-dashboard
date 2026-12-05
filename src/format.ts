@@ -11,6 +11,10 @@ export function formatNumber(value: number) {
   return value.toLocaleString('en-US', { maximumFractionDigits: 2 })
 }
 
+export function formatSalesMoney(value: number) {
+  return `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })}`
+}
+
 /** Returns null instead of NaN/Infinity when the denominator is zero. */
 export function percent(part: number, whole: number) {
   return whole > 0 ? (part / whole) * 100 : null

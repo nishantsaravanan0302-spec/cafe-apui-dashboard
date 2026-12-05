@@ -18,11 +18,11 @@ function daysLabel(days: number | null) {
 export function TopIssuesTile({ issues, total, expanded, onToggleAll }: { issues: DashboardIssue[]; total: number; expanded: boolean; onToggleAll: () => void }) {
   const navigate = useNavigate()
   return (
-    <section className="tile span-5" aria-labelledby="top-issues-title">
+    <section className="tile span-7" aria-labelledby="top-issues-title">
       <header className="tile-header">
         <div>
           <h2 id="top-issues-title" className="tile-title">Which batches need attention first?</h2>
-          <p className="tile-subtitle">Five highest-severity findings, one per batch, ordered by days left</p>
+          <p className="tile-subtitle">Business-impact findings from inventory and follow-ups</p>
         </div>
         <button type="button" className="tile-toggle" aria-expanded={expanded} aria-controls="issues-detected" onClick={onToggleAll}>
           {expanded ? 'Hide all issues' : `View all issues (${total})`}
@@ -31,7 +31,7 @@ export function TopIssuesTile({ issues, total, expanded, onToggleAll }: { issues
       {issues.length ? (
         <div className="tile-table">
           <table className="data-table compact">
-            <thead><tr><th>Severity</th><th>Batch</th><th>Evidence</th><th className="numeric">Days left</th></tr></thead>
+            <thead><tr><th>Severity</th><th>Record</th><th>Evidence</th><th className="numeric">Days left</th></tr></thead>
             <tbody>
               {issues.map((issue) => {
                 const target = targetFor(issue)
