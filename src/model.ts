@@ -20,6 +20,7 @@ export interface InventoryBatch {
   cuppingApproved: boolean | null
   qualitySheet: boolean
   samplesAvailable: boolean
+  unitCost?: number | null
   extraFields?: Record<string, unknown>
 }
 

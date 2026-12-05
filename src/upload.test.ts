@@ -12,6 +12,31 @@ describe('local upload helpers', () => {
     expect(mapping.reservedQuantity).toBe('Reservado')
   })
 
+  it('never maps a unit-cost column to the unit field', () => {
+    const headers = ['lot', 'sku', 'product', 'unit_cost', 'availableQuantity', 'Unit']
+    const mapping = autoMapHeaders(headers, 'inventory')
+    expect(mapping.unit).toBe('Unit')
+    expect(mapping.unitCost).toBe('unit_cost')
+    expect(mapping.availableQuantity).toBe('availableQuantity')
+
+    const onlyCost = autoMapHeaders(['lot', 'Unit Cost (R$)'], 'inventory')
+    expect(onlyCost.unit).toBe('')
+    expect(onlyCost.unitCost).toBe('Unit Cost (R$)')
+  })
+
+  it('keeps an optional unit cost and ignores an invalid one with a warning', () => {
+    const headers = ['lot', 'sku', 'product', 'productType', 'location', 'dateType', 'date', 'manufacturingDate', 'availableQuantity', 'reservedQuantity', 'unit', 'unitCost']
+    const mapping = Object.fromEntries(headers.map((header) => [header, header]))
+    const base = { sku: 'S', product: 'Fictional coffee', productType: 'packaged', location: 'Depot', dateType: 'expiry', date: '2026-10-10', manufacturingDate: '2026-06-10', availableQuantity: '4', reservedQuantity: '1', unit: 'boxes' }
+    const result = validateInventoryUpload([
+      { ...base, lot: 'COST-1', unitCost: '42.5' },
+      { ...base, lot: 'COST-2', unitCost: '' },
+      { ...base, lot: 'COST-3', unitCost: 'n/a' },
+    ], mapping)
+    expect(result.validRows.map((row) => row.unitCost)).toEqual([42.5, null, null])
+    expect(result.warningRows.map((row) => row.message)).toEqual(['Unit cost is not a non-negative number and was ignored.'])
+  })
+
   it('normalizes ISO and DD/MM/YYYY dates and states the slash-date assumption', () => {
     expect(parseFlexibleDate('2026-10-05')).toEqual({ iso: '2026-10-05', assumption: null })
     expect(parseFlexibleDate('05/10/2026')).toEqual({ iso: '2026-10-05', assumption: 'Interpreted 05/10/2026 as DD/MM/YYYY.' })

@@ -38,9 +38,9 @@ function todayIso() {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
-export function DashboardProvider({ children }: Readonly<{ children: ReactNode }>) {
-  const [dataset, setDataset] = useState(sampleDataset)
-  const [referenceDate, setReferenceDate] = useState(SAMPLE_REFERENCE_DATE)
+export function DashboardProvider({ children, initialDataset = sampleDataset }: Readonly<{ children: ReactNode; initialDataset?: DashboardDataset }>) {
+  const [dataset, setDataset] = useState(initialDataset)
+  const [referenceDate, setReferenceDate] = useState(initialDataset.isSample ? SAMPLE_REFERENCE_DATE : todayIso())
   const [thresholds, setThresholds] = useState(defaultThresholds)
 
   function applyRows<K extends 'inventory' | 'customers' | 'orders' | 'routeCosts'>(

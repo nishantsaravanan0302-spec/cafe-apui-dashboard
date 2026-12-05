@@ -40,6 +40,7 @@ export const uploadSchemas: Record<UploadDatasetType, UploadFieldDefinition[]> =
     { key: 'reservedQuantity', label: 'Reserved quantity', required: true, description: 'Quantity reserved for existing demand.', synonyms: ['reserved', 'reserved quantity', 'reservado', 'reservada', 'reservations'] },
     { key: 'totalQuantity', label: 'Total quantity (optional)', required: false, description: 'Optional on-hand total for reservation consistency checks.', synonyms: ['total', 'total quantity', 'on hand', 'on hand quantity', 'quantidade total'] },
     { key: 'unit', label: 'Unit', required: true, description: 'For example boxes, bags, or units; never inferred.', synonyms: ['unit', 'uom', 'unidade', 'un', 'measure'] },
+    { key: 'unitCost', label: 'Unit cost (optional)', required: false, description: 'Cost per unit in your own currency; enables the value-at-risk figure on the Overview.', synonyms: ['unit cost', 'cost per unit', 'cost', 'custo unitario', 'custo unitário', 'custo'] },
     { key: 'cropYear', label: 'Crop year', required: false, description: 'Green coffee crop year.', synonyms: ['crop year', 'harvest year', 'safra', 'ano safra', 'ano da safra'] },
     { key: 'qualityGrade', label: 'Quality grade', required: false, description: 'Green coffee grade.', synonyms: ['quality grade', 'grade', 'quality', 'qualidade', 'classificacao', 'classificação'] },
     { key: 'cuppingApproved', label: 'Cupping approved', required: false, description: 'true/false or yes/no.', synonyms: ['cupping approved', 'cupping', 'approved', 'aprovacao cupping', 'aprovação cupping'] },
@@ -84,10 +85,10 @@ export const uploadSchemas: Record<UploadDatasetType, UploadFieldDefinition[]> =
 
 export const uploadTemplates: Record<UploadDatasetType, { headers: string[]; rows: string[][] }> = {
   inventory: {
-    headers: ['lot', 'sku', 'product', 'productType', 'location', 'detailedInventoryLocation', 'dateType', 'date', 'manufacturingDate', 'availableQuantity', 'reservedQuantity', 'totalQuantity', 'unit', 'cropYear', 'qualityGrade', 'cuppingApproved', 'qualitySheet', 'samplesAvailable'],
+    headers: ['lot', 'sku', 'product', 'productType', 'location', 'detailedInventoryLocation', 'dateType', 'date', 'manufacturingDate', 'availableQuantity', 'reservedQuantity', 'totalQuantity', 'unit', 'unitCost', 'cropYear', 'qualityGrade', 'cuppingApproved', 'qualitySheet', 'samplesAvailable'],
     rows: [
-      ['DEMO-PACK-01', 'SKU-ROAST-01', 'Roasted coffee 500g', 'packaged', 'São Paulo DC', 'Rack A1', 'expiry', '2026-10-15', '2026-06-15', '24', '4', '28', 'boxes', '', '', '', '', ''],
-      ['DEMO-GREEN-01', 'SKU-GREEN-01', 'Green coffee Arabica', 'green', 'Apuí Warehouse', 'Bay 2', 'quality-review', '2026-11-20', '', '40', '0', '40', 'bags', '2026', 'Specialty', 'true', 'true', 'true'],
+      ['DEMO-PACK-01', 'SKU-ROAST-01', 'Roasted coffee 500g', 'packaged', 'São Paulo DC', 'Rack A1', 'expiry', '2026-10-15', '2026-06-15', '24', '4', '28', 'boxes', '', '', '', '', '', ''],
+      ['DEMO-GREEN-01', 'SKU-GREEN-01', 'Green coffee Arabica', 'green', 'Apuí Warehouse', 'Bay 2', 'quality-review', '2026-11-20', '', '40', '0', '40', 'bags', '', '2026', 'Specialty', 'true', 'true', 'true'],
     ],
   },
   customers: {
@@ -116,17 +117,35 @@ export const uploadTemplates: Record<UploadDatasetType, { headers: string[]; row
 const MAX_FILE_BYTES = 5 * 1024 * 1024
 
 function normalizedHeader(value: string) {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  return value
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 }
 
+/** Exact matches claim headers first; remaining headers match whole words, longest synonym first, so `unit_cost` never becomes `unit`. */
 export function autoMapHeaders(headers: string[], dataset: UploadDatasetType) {
   const schema = uploadSchemas[dataset]
-  return Object.fromEntries(schema.map((field) => {
-    const synonyms = [field.key, field.label, ...field.synonyms].map(normalizedHeader)
-    const found = headers.find((header) => synonyms.includes(normalizedHeader(header)))
-      ?? headers.find((header) => synonyms.some((synonym) => synonym && normalizedHeader(header).includes(synonym)))
-    return [field.key, found ?? '']
-  })) as Record<string, string>
+  const mapping: Record<string, string> = Object.fromEntries(schema.map((field) => [field.key, '']))
+  const synonymsOf = (field: (typeof schema)[number]) => [field.key, field.label, ...field.synonyms].map(normalizedHeader).filter(Boolean)
+  const claimed = new Set<string>()
+  for (const field of schema) {
+    const synonyms = synonymsOf(field)
+    const exact = headers.find((header) => !claimed.has(header) && synonyms.includes(normalizedHeader(header)))
+    if (exact) { mapping[field.key] = exact; claimed.add(exact) }
+  }
+  for (const header of headers) {
+    if (claimed.has(header)) continue
+    const padded = ` ${normalizedHeader(header)} `
+    let best: { key: string; length: number } | null = null
+    for (const field of schema) {
+      if (mapping[field.key]) continue
+      for (const synonym of synonymsOf(field)) {
+        if (padded.includes(` ${synonym} `) && (!best || synonym.length > best.length)) best = { key: field.key, length: synonym.length }
+      }
+    }
+    if (best) { mapping[best.key] = header; claimed.add(header) }
+  }
+  return mapping
 }
 
 export async function parseUploadFile(file: File): Promise<ParsedUpload> {
@@ -241,6 +260,8 @@ export function validateInventoryUpload(
     const reserved = number(getValue(row, mapping, 'reservedQuantity'))
     const total = number(getValue(row, mapping, 'totalQuantity'))
     const unit = text(getValue(row, mapping, 'unit'))
+    const unitCostText = text(getValue(row, mapping, 'unitCost'))
+    const unitCost = unitCostText ? number(getValue(row, mapping, 'unitCost')) : null
 
     if (!lot) errors.push('Missing required lot.')
     if (lot && (lotCounts.get(lot) ?? 0) > 1) errors.push(`Duplicate lot ${lot}.`)
@@ -265,6 +286,7 @@ export function validateInventoryUpload(
     if (kind === 'green' && rawDateType === 'expiry') warnings.push('Green row has an expiry date type; expected quality-review.')
     if (kind === 'green' && booleanValue(getValue(row, mapping, 'cuppingApproved')) === null && text(getValue(row, mapping, 'cuppingApproved'))) warnings.push('Cupping approval value is not recognized.')
 
+    if (unitCostText && (unitCost === null || unitCost < 0)) warnings.push('Unit cost is not a non-negative number and was ignored.')
     if (parsedDate.assumption) dateAssumptions.push(`Row ${rowNumber}: ${parsedDate.assumption}`)
     if (parsedManufacturing.assumption) dateAssumptions.push(`Row ${rowNumber} manufacturing date: ${parsedManufacturing.assumption}`)
     warnings.forEach((message) => warningRows.push({ rowNumber, severity: 'warning', message, source: row }))
@@ -276,6 +298,7 @@ export function validateInventoryUpload(
       lot, sku, product, productType: kind!, location,
       detailedInventoryLocation: text(getValue(row, mapping, 'detailedInventoryLocation')) || null,
       dateType: rawDateType!, date: parsedDate.iso, manufacturingDate: parsedManufacturing.iso,
+      unitCost: unitCost !== null && unitCost >= 0 ? unitCost : null,
       availableQuantity: available!, reservedQuantity: reserved!, unit,
       cropYear: number(getValue(row, mapping, 'cropYear')),
       qualityGrade: text(getValue(row, mapping, 'qualityGrade')) || null,

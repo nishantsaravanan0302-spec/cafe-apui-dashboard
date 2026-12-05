@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { EmptyState, InlineNotice, PageHeading, Panel, TableFrame } from '../components/ui'
 import { costPerBag, formatBRL } from '../costs'
@@ -5,11 +6,18 @@ import { useDashboardStore } from '../store'
 
 export const Route = createFileRoute('/costs')({
   head: () => ({ meta: [{ title: 'Costs & results | Café Apuí' }, { name: 'description', content: 'Illustrative logistics assumptions and pilot measures.' }] }),
+  validateSearch: (search: Record<string, unknown>): { route?: string } => ({
+    route: typeof search.route === 'string' && search.route ? search.route : undefined,
+  }),
   component: CostsRoute,
 })
 
 function CostsRoute() {
+  const { route: targetRoute } = Route.useSearch()
   const { dataset, updateRouteCost } = useDashboardStore()
+  useEffect(() => {
+    if (targetRoute) document.getElementById(`route-${targetRoute}`)?.scrollIntoView?.({ block: 'center' })
+  }, [targetRoute])
   const routes = dataset.routeCosts
 
   return (
@@ -20,7 +28,7 @@ function CostsRoute() {
           <TableFrame><table className="data-table"><thead><tr><th>Route</th><th>From → to</th><th>Mode</th><th>Freight (R$)</th><th>Bags</th><th>Handling steps</th><th>Transit days</th><th>Cost per bag</th></tr></thead><tbody>
             {routes.map((route, index) => {
               const perBag = costPerBag(route.freight, route.bags)
-              return <tr key={route.route}>
+              return <tr key={route.route} id={`route-${route.route}`} className={targetRoute === route.route ? 'is-targeted' : undefined}>
                 <th scope="row">{route.route}</th><td>{route.from} → {route.to}</td><td>{route.mode}</td>
                 <td><NumericInput label={`${route.route} freight in Brazilian reais`} value={route.freight} onChange={(value) => updateRouteCost(index, { freight: value })} /></td>
                 <td><NumericInput label={`${route.route} bag count`} value={route.bags} onChange={(value) => updateRouteCost(index, { bags: value })} /></td>

@@ -10,8 +10,9 @@ import type {
   Thresholds,
   TransferAssumption,
 } from './model'
+import { formatDate } from './format'
 
-const severityOrder: Record<Severity, number> = { Urgent: 0, Review: 1, Info: 2 }
+export const severityOrder: Record<Severity, number> = { Urgent: 0, Review: 1, Info: 2 }
 
 export function daysBetween(startDate: string, endDate: string): number | null {
   const start = parseIsoDate(startDate)
@@ -64,10 +65,10 @@ export function batchDaysRemaining(batch: InventoryBatch, referenceDate: string)
 }
 
 function inventoryEvidence(batch: InventoryBatch, daysRemaining: number | null) {
-  const dateLabel = batch.dateType === 'expiry' ? 'Expiry' : 'Quality review'
-  const date = batch.date ?? 'Missing'
-  const remaining = daysRemaining === null ? 'Days remaining unavailable' : `${daysRemaining} days remaining`
-  return `${batch.lot} · ${batch.product} · ${batch.availableQuantity} ${batch.unit} available · ${batch.reservedQuantity} reserved · ${dateLabel.toLowerCase()} ${date} · ${remaining}`
+  const dateLabel = batch.dateType === 'expiry' ? 'expiry' : 'quality-review'
+  const date = batch.date && daysRemaining !== null ? `${dateLabel} ${formatDate(batch.date)}` : `${dateLabel} date missing`
+  const remaining = daysRemaining === null ? '' : ` · ${daysRemaining} days remaining`
+  return `${batch.lot} · ${batch.product} · ${batch.availableQuantity} ${batch.unit} available · ${batch.reservedQuantity} reserved · ${date}${remaining}`
 }
 
 function makeIssue(issue: Omit<DashboardIssue, 'id'>): DashboardIssue {
@@ -104,7 +105,7 @@ function inventoryIssues(batch: InventoryBatch, referenceDate: string, threshold
     }))
   } else if (!requiredGaps.length && daysRemaining !== null && daysRemaining <= thresholds.riskWindowDays) {
     issues.push(makeIssue({
-      type: 'risk-window', severity: 'Review', recordId: batch.lot, recordKind: 'inventory',
+      type: 'risk-window', severity: 'Info', recordId: batch.lot, recordKind: 'inventory',
       headline: `${batch.lot} is within the ${thresholds.riskWindowDays}-day ${dateLabel} window`, evidence,
       whyItMatters: `${batch.availableQuantity} ${batch.unit} are available before the lot reaches its ${dateLabel} date.`, daysRemaining,
     }))
@@ -138,6 +139,35 @@ function inventoryIssues(batch: InventoryBatch, referenceDate: string, threshold
   return issues
 }
 
+/** Unblocked batches with available stock whose date falls inside the risk window. */
+export function atRiskBatches(batches: InventoryBatch[], referenceDate: string, thresholds: Thresholds) {
+  return batches.filter((batch) => {
+    if (requiredBatchGaps(batch).length || batch.availableQuantity <= 0) return false
+    const days = batchDaysRemaining(batch, referenceDate)
+    return days !== null && days >= 0 && days <= thresholds.riskWindowDays
+  })
+}
+
+export interface AtRiskGroup {
+  productType: InventoryBatch['productType']
+  unit: string
+  quantity: number
+  lots: string[]
+}
+
+/** At-risk stock grouped by product type and unit so boxes and bags are never merged. */
+export function atRiskGroups(batches: InventoryBatch[], referenceDate: string, thresholds: Thresholds): AtRiskGroup[] {
+  const groups = new Map<string, AtRiskGroup>()
+  for (const batch of atRiskBatches(batches, referenceDate, thresholds)) {
+    const key = `${batch.productType}|${batch.unit}`
+    const group = groups.get(key) ?? { productType: batch.productType, unit: batch.unit, quantity: 0, lots: [] }
+    group.quantity += batch.availableQuantity
+    group.lots.push(batch.lot)
+    groups.set(key, group)
+  }
+  return [...groups.values()]
+}
+
 export function deriveDashboard(
   dataset: DashboardDataset,
   referenceDate: string,
@@ -148,15 +178,13 @@ export function deriveDashboard(
     days: batchDaysRemaining(batch, referenceDate),
     blocked: requiredBatchGaps(batch).length > 0,
   }))
-  const atRisk = days.filter(({ batch, days: remaining, blocked }) =>
-    !blocked && remaining !== null && remaining >= 0 && remaining <= thresholds.riskWindowDays && batch.availableQuantity > 0,
-  )
-  const packagedAvailableAtRisk = atRisk
-    .filter(({ batch }) => batch.productType === 'packaged' && batch.dateType === 'expiry')
-    .reduce((sum, { batch }) => sum + batch.availableQuantity, 0)
-  const greenBagsAtRisk = atRisk
-    .filter(({ batch }) => batch.productType === 'green' && batch.dateType === 'quality-review' && batch.unit.toLowerCase() === 'bags')
-    .reduce((sum, { batch }) => sum + batch.availableQuantity, 0)
+  const atRiskTotals = atRiskGroups(dataset.inventory, referenceDate, thresholds)
+  const packagedAvailableAtRisk = atRiskTotals
+    .filter((group) => group.productType === 'packaged')
+    .reduce((sum, group) => sum + group.quantity, 0)
+  const greenBagsAtRisk = atRiskTotals
+    .filter((group) => group.productType === 'green')
+    .reduce((sum, group) => sum + group.quantity, 0)
   const urgentBatches = days.filter(({ days: remaining, blocked }) =>
     !blocked && remaining !== null && remaining <= thresholds.urgentDays,
   ).length
@@ -238,7 +266,7 @@ export function evaluateFefo(
       const shelfPass = shelfLifeDays !== null && shelfLifeDays >= order.minimumShelfLifeDays
       shelfLifeCheck = {
         key: 'shelf-life', label: 'Shelf life on delivery', passed: shelfPass,
-        detail: shelfLifeDays === null ? 'Expiry date cannot be calculated.' : `${shelfLifeDays} days on delivery${shelfPass ? `; minimum is ${order.minimumShelfLifeDays}` : `; below ${order.minimumShelfLifeDays}-day minimum`}.`,
+        detail: shelfLifeDays === null ? 'Expiry date cannot be calculated.' : `${dayCount(shelfLifeDays, 'day')} on delivery${shelfPass ? `; minimum is ${order.minimumShelfLifeDays}` : `; below ${order.minimumShelfLifeDays}-day minimum`}.`,
       }
     } else if (batch.productType === 'green') {
       const reviewDays = batch.date ? daysBetween(order.deliveryDate, batch.date) : null
@@ -285,6 +313,77 @@ export function evaluateFefo(
     if (left.eligible !== right.eligible) return left.eligible ? -1 : 1
     return (left.batch.date ?? '9999-12-31').localeCompare(right.batch.date ?? '9999-12-31')
   })
+}
+
+export type FefoOutcome = 'eligible' | 'not-eligible' | 'blocked'
+
+export function fefoOutcome(result: FefoResult): FefoOutcome {
+  if (requiredBatchGaps(result.batch).length) return 'blocked'
+  return result.eligible ? 'eligible' : 'not-eligible'
+}
+
+const DATE_GAP_ORDER = ['manufacturing', 'expiry', 'quality-review']
+
+function capitalize(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+function dayCount(count: number, noun: string) {
+  return `${count} ${noun}${count === 1 ? '' : 's'}`
+}
+
+/** One neutral sentence explaining the outcome of every check for a batch. */
+export function fefoReason(result: FefoResult, order: OrderScenario): string {
+  const { batch } = result
+  const checks = new Map(result.checks.map((check) => [check.key, check]))
+  const failing = result.checks.filter((check) => !check.passed)
+  const skuText = `SKU is ${batch.sku}, not ${order.sku}`
+  const gaps = requiredBatchGaps(batch)
+
+  if (gaps.length) {
+    const dateGaps = gaps
+      .filter((gap) => /date/i.test(gap))
+      .map((gap) => gap.replace(/ date$/i, '').toLowerCase())
+      .sort((left, right) => DATE_GAP_ORDER.indexOf(left) - DATE_GAP_ORDER.indexOf(right))
+    const otherGaps = gaps.filter((gap) => !/date/i.test(gap)).map((gap) => gap.toLowerCase())
+    const missing = [
+      dateGaps.length ? `${dateGaps.join(' and ')} ${dateGaps.length === 1 ? 'date' : 'dates'}` : '',
+      ...otherGaps,
+    ].filter(Boolean).join(', ')
+    return `Missing ${missing}${checks.get('sku')?.passed === false ? `, and ${skuText}` : ''}.`
+  }
+
+  if (result.eligible) {
+    const shelf = batch.productType === 'packaged' && result.shelfLifeDays !== null
+      ? `${dayCount(result.shelfLifeDays, 'shelf-life day')} on delivery`
+      : `quality review valid through ${formatDate(batch.date)}`
+    return `${batch.availableQuantity} ${batch.unit} available, ${shelf}, ${result.transferDays}-day transfer from ${batch.location}, complete data.`
+  }
+
+  const phrase = (key: FefoCheck['key']) => {
+    if (key === 'sku') return skuText
+    if (key === 'complete') return 'lot data is incomplete or quality approval is pending'
+    if (key === 'quantity') {
+      return batch.reservedQuantity > 0 && batch.availableQuantity === 0
+        ? 'all stock reserved'
+        : `only ${batch.availableQuantity} ${batch.unit} available, ${order.quantity} requested`
+    }
+    if (key === 'shelf-life') {
+      if (batch.productType === 'green') return 'quality review is not valid on the delivery date'
+      if (result.shelfLifeDays === null) return 'expiry date unavailable'
+      const base = `${dayCount(result.shelfLifeDays, 'shelf-life day')} on delivery`
+      return failing.length === 1 ? `${base}, below the ${order.minimumShelfLifeDays}-day minimum` : base
+    }
+    return result.transferDays === null
+      ? `no transfer-time assumption for ${batch.location} to ${order.destination}`
+      : `the ${result.transferDays}-day transfer misses the delivery date`
+  }
+
+  const onlyTransfer = failing.length === 1 && failing[0].key === 'transfer'
+  if (onlyTransfer && checks.get('shelf-life')?.passed && checks.get('quantity')?.passed && result.shelfLifeDays !== null) {
+    return `${dayCount(result.shelfLifeDays, 'shelf-life day')} and enough stock, but ${phrase('transfer')}.`
+  }
+  return `${capitalize(failing.map((check) => phrase(check.key)).join('; '))}.`
 }
 
 export function fefoIssues(results: FefoResult[]): DashboardIssue[] {

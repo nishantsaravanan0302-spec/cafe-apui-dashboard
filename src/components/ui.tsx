@@ -22,6 +22,14 @@ export function EmptyState({ children }: { children: ReactNode }) {
   return <div className="empty-state">{children}</div>
 }
 
+export type ChipTone = 'urgent' | 'review' | 'safe' | 'neutral'
+
+/** Status is always conveyed by a symbol and text as well as colour. */
+export function StatusChip({ tone, children }: { tone: ChipTone; children: ReactNode }) {
+  const mark = tone === 'urgent' ? '!' : tone === 'review' ? '?' : tone === 'safe' ? '✓' : '–'
+  return <span className={`chip chip-${tone}`}><span aria-hidden="true">{mark}</span>{children}</span>
+}
+
 export function InlineNotice({ children, tone = 'info' }: { children: ReactNode; tone?: 'info' | 'warning' }) {
   return <div className={`inline-notice notice-${tone}`} role="note">{children}</div>
 }
