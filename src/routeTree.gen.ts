@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as CostsRouteImport } from './routes/costs'
 import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as InventoryRouteImport } from './routes/inventory'
 import { Route as UploadRouteImport } from './routes/upload'
@@ -24,11 +23,6 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CostsRoute = CostsRouteImport.update({
-  id: '/costs',
-  path: '/costs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CustomersRoute = CustomersRouteImport.update({
@@ -50,7 +44,6 @@ const UploadRoute = UploadRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/costs': typeof CostsRoute
   '/customers': typeof CustomersRoute
   '/inventory': typeof InventoryRoute
   '/upload': typeof UploadRoute
@@ -58,7 +51,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/costs': typeof CostsRoute
   '/customers': typeof CustomersRoute
   '/inventory': typeof InventoryRoute
   '/upload': typeof UploadRoute
@@ -67,30 +59,21 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/costs': typeof CostsRoute
   '/customers': typeof CustomersRoute
   '/inventory': typeof InventoryRoute
   '/upload': typeof UploadRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/costs' | '/customers' | '/inventory' | '/upload'
+  fullPaths: '/' | '/about' | '/customers' | '/inventory' | '/upload'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/costs' | '/customers' | '/inventory' | '/upload'
-  id:
-    | '__root__'
-    | '/'
-    | '/about'
-    | '/costs'
-    | '/customers'
-    | '/inventory'
-    | '/upload'
+  to: '/' | '/about' | '/customers' | '/inventory' | '/upload'
+  id: '__root__' | '/' | '/about' | '/customers' | '/inventory' | '/upload'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  CostsRoute: typeof CostsRoute
   CustomersRoute: typeof CustomersRoute
   InventoryRoute: typeof InventoryRoute
   UploadRoute: typeof UploadRoute
@@ -110,13 +93,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/costs': {
-      id: '/costs'
-      path: '/costs'
-      fullPath: '/costs'
-      preLoaderRoute: typeof CostsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/customers': {
@@ -146,7 +122,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  CostsRoute: CostsRoute,
   CustomersRoute: CustomersRoute,
   InventoryRoute: InventoryRoute,
   UploadRoute: UploadRoute,

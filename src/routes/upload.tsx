@@ -188,7 +188,7 @@ function UploadRoute() {
           <label>Expiry-risk window (days)<input type="number" min="0" value={thresholds.riskWindowDays} onChange={(event) => applyThresholdValue('riskWindowDays', event.target.value)} /></label>
           <label>FEFO minimum shelf life (days)<input type="number" min="0" value={thresholds.minimumShelfLifeDays} onChange={(event) => applyThresholdValue('minimumShelfLifeDays', event.target.value)} /></label>
         </div>
-        <p className="field-note">Threshold edits are in-memory only and reset on refresh. Reference date is available in the persistent header.</p>
+        <p className="field-note">Threshold edits are in-memory only and reset on refresh.</p>
       </Panel>
     </div>
   )

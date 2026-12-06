@@ -4,7 +4,6 @@ import type { InventoryProductType } from '../../model'
 interface SlicerBarProps {
   filters: DashboardFilters
   locations: string[]
-  referenceLabel: string
   sourceLabel: string
   isSample: boolean
   onSet: <K extends keyof DashboardFilters>(key: K, value: DashboardFilters[K]) => void
@@ -13,7 +12,7 @@ interface SlicerBarProps {
   active: boolean
 }
 
-export function SlicerBar({ filters, locations, referenceLabel, sourceLabel, isSample, onSet, onRemove, onClear, active }: SlicerBarProps) {
+export function SlicerBar({ filters, locations, sourceLabel, isSample, onSet, onRemove, onClear, active }: SlicerBarProps) {
   const chips = filterChips(filters)
   return (
     <section className="slicer-bar" aria-label="Dashboard filters">
@@ -41,7 +40,6 @@ export function SlicerBar({ filters, locations, referenceLabel, sourceLabel, isS
         </label>
         <button type="button" className="button button-subtle" onClick={onClear} disabled={!active}>Clear filters</button>
         <p className="slicer-meta">
-          <span>Reference date {referenceLabel}</span>
           <span className={`source-badge ${isSample ? 'source-sample' : 'source-upload'}`}>{sourceLabel}</span>
         </p>
       </div>

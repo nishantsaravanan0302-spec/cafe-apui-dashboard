@@ -1,7 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { formatBRL } from '../../costs'
 import { plural } from '../../format'
-import type { BuyerRow, RouteRow } from '../../overview'
+import type { BuyerRow } from '../../overview'
 import type { PilotMeasures } from '../../model'
 import { pilotSummary } from '../../overview'
 import { StatusChip } from '../ui'
@@ -45,52 +45,6 @@ export function BuyerTile({ rows, demand, hasCustomers, isSample }: { rows: Buye
   )
 }
 
-function Pair({ label, unit, rows, pick, format }: { label: string; unit: string; rows: RouteRow[]; pick: (row: RouteRow) => number | null; format: (value: number) => string }) {
-  const max = Math.max(...rows.map((row) => pick(row) ?? 0), 0)
-  return (
-    <div className="pair-group" role="group" aria-label={`${label} by route`}>
-      <h3 className="pair-title">{label} <span>{unit}</span></h3>
-      {rows.map((row) => {
-        const value = pick(row)
-        return (
-          <div className="pair-row" key={row.route}>
-            <span className="pair-name">{row.route}</span>
-            <span className="pair-track">{value !== null && max > 0 && <span className="pair-bar" style={{ width: `${Math.max(4, (value / max) * 100)}%` }} />}</span>
-            <strong className="pair-value">{value === null ? 'n/a' : format(value)}</strong>
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
-export function RouteTile({ rows, note, hasRoutes, isSample }: { rows: RouteRow[]; note: string; hasRoutes: boolean; isSample: boolean }) {
-  const navigate = useNavigate()
-  return (
-    <section className="tile span-5" aria-labelledby="routes-title">
-      <header className="tile-header">
-        <div>
-          <h2 id="routes-title" className="tile-title">How do the routes compare?</h2>
-          <p className="tile-subtitle">{isSample ? 'Sample assumptions, not verified rates' : 'Uploaded route values'}</p>
-        </div>
-      </header>
-      {hasRoutes && rows.length ? (
-        <>
-          <Pair label="Cost per bag" unit="R$" rows={rows} pick={(row) => row.costPerBag} format={formatBRL} />
-          <Pair label="Transit" unit="days" rows={rows} pick={(row) => row.transitDays} format={(value) => `${value}`} />
-          <Pair label="Handling steps" unit="count" rows={rows} pick={(row) => row.handlingSteps} format={(value) => `${value}`} />
-          <p className="route-note">{note}</p>
-          <p className="route-links">{rows.map((row) => (
-            <button key={row.route} type="button" className="tile-toggle" onClick={() => navigate({ to: '/costs', search: { route: row.route } })}>Open {row.route} in Costs</button>
-          ))}</p>
-        </>
-      ) : (
-        <p className="chart-empty">No route cost data uploaded. <Link to="/upload">Open Upload Data</Link> to add route costs.</p>
-      )}
-    </section>
-  )
-}
-
 export function PilotStrip({ measures, isSample }: { measures: PilotMeasures | null; isSample: boolean }) {
   if (!measures) {
     return <section className="tile span-12" aria-label="Pilot measures"><p className="chart-empty">{isSample ? 'No pilot measures loaded.' : 'Pilot measures are not part of uploaded data.'}</p></section>
@@ -107,8 +61,7 @@ export function PilotStrip({ measures, isSample }: { measures: PilotMeasures | n
     },
   ]
   return (
-    <section className="pilot-strip span-12" aria-label="Pilot measures (sample)">
-      <p className="pilot-strip-label">Pilot measures · illustrative sample values, not connected to operating systems</p>
+    <section className="pilot-strip span-12" aria-label="Pilot measures">
       <div className="pilot-strip-grid">
         {tiles.map((tile) => (
           <div className="pilot-tile" key={tile.label}>

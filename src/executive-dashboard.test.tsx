@@ -22,10 +22,11 @@ function kpi(label: string) {
 const uploaded: DashboardDataset = { ...sampleDataset, isSample: false, sales: null, customers: null, orders: null, routeCosts: null, transferAssumptions: [], pilotMeasures: null }
 
 describe('executive overview', () => {
-  it('shows the headline and the six key figures from the sample data', () => {
+  it('shows the six key figures from sample data without the removed headline or reference date', () => {
     renderDashboard()
     expect(screen.getByRole('heading', { name: 'Executive overview', level: 1 })).toBeInTheDocument()
-    expect(screen.getByText('Revenue is flat (+0.8% versus the previous four weeks) while 458 units, worth about R$ 387.420 at sample prices, sit within 60 days of their expiry or quality-review date.')).toBeInTheDocument()
+    expect(screen.queryByText(/Revenue is flat \(\+0.8%/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Reference date 29 Sep 2026/)).not.toBeInTheDocument()
     expect(kpi('Revenue, last 4 weeks').getByText('R$ 223.980')).toBeInTheDocument()
     expect(kpi('Revenue, last 4 weeks').getByText(/R\$ 222.240/)).toBeInTheDocument()
     expect(kpi('Units sold, last 4 weeks').getByText('247 boxes')).toBeInTheDocument()
@@ -38,6 +39,7 @@ describe('executive overview', () => {
     expect(screen.queryByRole('heading', { name: /Blocked records|Data completeness|Stock already reserved/ })).not.toBeInTheDocument()
     expect(kpi('Overdue follow-ups').getByText('2')).toBeInTheDocument()
     expect(screen.getByText('Sample data only')).toBeInTheDocument()
+    expect(screen.queryByText(/No Omie connection|About this dashboard/)).not.toBeInTheDocument()
   })
 
   it('filters every figure from a legend click and restores them with Clear filters or Escape', () => {
@@ -145,26 +147,34 @@ describe('executive overview', () => {
     expect(screen.getByRole('heading', { name: 'Issues detected' })).toBeInTheDocument()
   })
 
-  it('summarises buyers, routes and pilot measures for the sample', () => {
+  it('shows buyers, the editable route table and pilot measures for the sample', () => {
     renderDashboard()
     expect(screen.getByText('3 qualified buyers, demand of 60 boxes per month and 52 bags per quarter')).toBeInTheDocument()
     expect(screen.getByText('3 days overdue')).toBeInTheDocument()
     expect(screen.getByText('On schedule')).toBeInTheDocument()
-    expect(screen.getByText('Route B has the lower cost per bag, with more handling steps and longer transit.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Logistics route assumptions' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Freight (R$)' })).toBeInTheDocument()
+    expect(screen.getByRole('spinbutton', { name: 'Route A freight in Brazilian reais' })).toHaveValue(4600)
+    expect(screen.queryByText('How do the routes compare?')).not.toBeInTheDocument()
     expect(screen.getByText('vs 6.5 h before, down 3 h (46%)')).toBeInTheDocument()
   })
 
-  it('reads route values from the dataset, so edits on Costs change the tile', () => {
+  it('reads route values from the current dataset', () => {
     renderDashboard({ ...sampleDataset, routeCosts: sampleDataset.routeCosts!.map((route) => route.route === 'Route B' ? { ...route, freight: 9000 } : route) })
-    expect(screen.queryByText(/has the lower cost per bag/)).not.toBeInTheDocument()
-    expect(screen.getByText(/no route is ranked/)).toBeInTheDocument()
+    expect(screen.getByRole('spinbutton', { name: 'Route B freight in Brazilian reais' })).toHaveValue(9000)
+  })
+
+  it('recalculates the route table when an input changes', () => {
+    renderDashboard()
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Route A freight in Brazilian reais' }), { target: { value: '5000' } })
+    expect(screen.getByText('R$ 20,00 / bag')).toBeInTheDocument()
   })
 
   it('shows empty states, never sample values, for uploaded data without customers, routes or pilot results', () => {
     renderDashboard(uploaded)
     expect(screen.getByText('Your uploaded data')).toBeInTheDocument()
     expect(screen.getByText(/No customer data uploaded/)).toBeInTheDocument()
-    expect(screen.getByText(/No route cost data uploaded/)).toBeInTheDocument()
+    expect(screen.getByText(/No route cost data loaded/)).toBeInTheDocument()
     expect(screen.getByText('Pilot measures are not part of uploaded data.')).toBeInTheDocument()
     expect(kpi('Overdue follow-ups').getByText('n/a')).toBeInTheDocument()
     expect(screen.queryByText('122 boxes')).not.toBeInTheDocument()
@@ -181,5 +191,7 @@ describe('executive overview', () => {
   it('uses no action wording', () => {
     const { container } = renderDashboard()
     expect(container.textContent).not.toMatch(/\b(recommend\w*|approve|escalate|assign|you should|please|next action|take action|prototype)\b/i)
+    expect(container.textContent).not.toMatch(/Sample sales, not real results\. Ageing stock moved is a separate pilot measure/)
+    expect(container.textContent).not.toContain('Pilot measures · illustrative sample values, not connected to operating systems')
   })
 })

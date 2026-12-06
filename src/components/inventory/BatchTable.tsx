@@ -21,7 +21,7 @@ function tone(status: BatchStatus) {
   return status.tone === 'Urgent' ? 'urgent' : status.tone === 'Review' ? 'review' : status.tone === 'Info' || status.tone === 'OK' ? 'safe' : 'neutral'
 }
 
-export function BatchTable({ batches, issuesByLot, referenceDate, targetLot }: { batches: InventoryBatch[]; issuesByLot: Map<string, DashboardIssue[]>; referenceDate: string; targetLot: string | undefined }) {
+export function BatchTable({ batches, issuesByLot, referenceDate, targetLot, onInspect }: { batches: InventoryBatch[]; issuesByLot: Map<string, DashboardIssue[]>; referenceDate: string; targetLot: string | undefined; onInspect: (lot: string) => void }) {
   const [open, setOpen] = useState(true)
   const [type, setType] = useState('all')
   const [location, setLocation] = useState('all')
@@ -98,7 +98,7 @@ export function BatchTable({ batches, issuesByLot, referenceDate, targetLot }: {
               <thead><tr>
                 {header('status', 'Status')}{header('product', 'Product')}<th>SKU</th>{header('lot', 'Lot')}{header('location', 'Location')}
                 <th>Date type</th>{header('date', 'Date')}{header('days', 'Days remaining', true)}{header('available', 'Available', true)}{header('reserved', 'Reserved', true)}
-                <th>Units</th><th>Missing fields</th>
+                <th>Units</th><th>Missing fields</th><th>Lot detail</th>
               </tr></thead>
               <tbody>
                 {visible.map(({ batch, status: rowStatus, days, gaps }) => (
@@ -111,6 +111,7 @@ export function BatchTable({ batches, issuesByLot, referenceDate, targetLot }: {
                     <td className="numeric">{batch.availableQuantity}</td><td className="numeric">{batch.reservedQuantity}</td>
                     <td>{batch.unit}</td>
                     <td className="gap-cell">{gaps.length ? gaps.join(', ') : 'None'}</td>
+                    <td><button type="button" className="button button-subtle" onClick={() => onInspect(batch.lot)}>View {batch.lot}</button></td>
                   </tr>
                 ))}
               </tbody>

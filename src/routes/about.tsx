@@ -14,7 +14,7 @@ function AboutRoute() {
       <p className="about-copy">It can surface signals that inventory may be growing faster than sell-through, without asserting a conclusion when the available data is incomplete. People retain responsibility for approvals, transfers, offers, customer outreach, and negotiations.</p>
     </Panel>
     <Panel title="Data and privacy">
-      <ul className="plain-list"><li>The default records are fictional and use a fixed demo date of 29 September 2026.</li><li>Uploaded CSV and XLSX files are parsed in the browser, are not sent to a server, and are not persisted.</li><li>Refreshing the page restores the original fictional sample data.</li><li>No connection to Omie or any other company system is made.</li></ul>
+      <ul className="plain-list"><li>The default records are fictional and use a fixed internal demo date.</li><li>Uploaded CSV and XLSX files are parsed in the browser, are not sent to a server, and are not persisted.</li><li>Refreshing the page restores the original fictional sample data.</li><li>No connection to Omie or any other company system is made.</li></ul>
     </Panel>
     <Panel title="Explicitly outside scope">
       <ul className="plain-list"><li>Real Omie integration, production database, authentication, server-side processing, and company-wide deployment.</li><li>Autonomous pricing, discounts, disposal, customer outreach, stock reservations, or Omie updates.</li><li>Complete demand forecasting or automatic operational recommendations.</li></ul>

@@ -58,9 +58,10 @@ interface ExceptionListProps {
   issuesByLot: Map<string, DashboardIssue[]>
   referenceDate: string
   targetLot: string | undefined
+  onInspect: (lot: string) => void
 }
 
-export function ExceptionList({ exceptions, batches, issuesByLot, referenceDate, targetLot }: ExceptionListProps) {
+export function ExceptionList({ exceptions, batches, issuesByLot, referenceDate, targetLot, onInspect }: ExceptionListProps) {
   useEffect(() => {
     if (!targetLot) return
     const element = document.getElementById(`lot-${targetLot}`) ?? document.getElementById(`table-${targetLot}`)
@@ -76,7 +77,8 @@ export function ExceptionList({ exceptions, batches, issuesByLot, referenceDate,
         const targeted = targetLot === batch.lot
         const flagged = issuesByLot.get(batch.lot) ?? []
         return (
-          <details className={`exception-card ${targeted ? 'is-targeted' : ''}`} id={`lot-${batch.lot}`} key={`${batch.lot}-${targeted}`} open={targeted}>
+          <div className="exception-wrapper" key={`${batch.lot}-${targeted}`}>
+          <details className={`exception-card ${targeted ? 'is-targeted' : ''}`} id={`lot-${batch.lot}`} open={targeted}>
             <summary>
               <SeverityBadge severity={primary.severity} />
               <span className="exception-main">
@@ -111,6 +113,8 @@ export function ExceptionList({ exceptions, batches, issuesByLot, referenceDate,
               </section>
             </div>
           </details>
+          <button type="button" className="button button-subtle exception-inspect" onClick={() => onInspect(batch.lot)}>View {batch.lot}</button>
+          </div>
         )
       })}
     </div>
