@@ -111,11 +111,13 @@ function UploadRoute() {
   }
 
   const importedCounts = [
-    `Inventory: ${dataset.inventory.length}`,
-    `Customers: ${dataset.customers?.length ?? 'not loaded'}`,
-    `Orders: ${dataset.orders?.length ?? 'not loaded'}`,
-    `Route costs: ${dataset.routeCosts?.length ?? 'not loaded'}`,
-    `Sales: ${dataset.sales?.length ?? 'not loaded'}`,
+    `Inventory lots (${dataset.isSample ? 'sample' : 'uploaded'}): ${dataset.inventory.length}`,
+    `Customers (${dataset.isSample ? 'sample' : 'uploaded'}): ${dataset.customers?.length ?? 'not loaded'}`,
+    `Orders (${dataset.isSample ? 'sample' : 'uploaded'}): ${dataset.orders?.length ?? 'not loaded'}`,
+    `Route costs (${dataset.isSample ? 'sample' : 'uploaded'}): ${dataset.routeCosts?.length ?? 'not loaded'}`,
+    `Weekly sales (${dataset.isSample ? 'sample' : 'uploaded'}): ${dataset.sales?.length ?? 'not loaded'}`,
+    `Real stock report: ${dataset.realStock?.length ?? 'not loaded'} products`,
+    `Reported sales: ${dataset.reportedSales?.length ?? 'not loaded'} months`,
   ]
 
   return (
@@ -123,7 +125,7 @@ function UploadRoute() {
       <PageHeading title="Use your own data" description="Load fictional, anonymized, or operational data files for this browser session." />
       <InlineNotice tone="warning">Privacy: files are processed locally in this browser. Nothing is sent to a server or persisted; refreshing resets everything. Do not upload real customer personal data here.</InlineNotice>
 
-      <Panel title="Current in-memory datasets" description={dataset.isSample ? 'Sample data is active.' : 'Uploaded data replaces sample datasets and is not mixed with them.'}>
+      <Panel title="Current in-memory datasets" description={dataset.isSample && dataset.realStock?.length ? 'Real stock and product-sales reports are shown alongside clearly marked sample lot, buyer, route and pilot scenarios.' : dataset.isSample ? 'Sample data is active.' : 'Uploaded data replaces the default datasets and is not mixed with them.'}>
         <div className="dataset-counts">{importedCounts.map((count) => <span key={count}>{count}</span>)}</div>
         <button type="button" className="button button-subtle" onClick={resetToSampleData}><RotateCcw size={15} /> Reset to sample data</button>
       </Panel>

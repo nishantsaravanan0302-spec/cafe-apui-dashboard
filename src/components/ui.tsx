@@ -22,6 +22,18 @@ export function EmptyState({ children }: { children: ReactNode }) {
   return <div className="empty-state">{children}</div>
 }
 
+const provenanceLabels = {
+  real: 'Real data',
+  sample: 'Sample data',
+  mixed: 'Real + sample data',
+  uploaded: 'Uploaded data',
+  none: 'No data',
+} as const
+
+export function DataSourceLabel({ source }: { source: import('../model').DataProvenance }) {
+  return <span className={`data-source-label data-source-${source}`}>{provenanceLabels[source]}</span>
+}
+
 export type ChipTone = 'urgent' | 'review' | 'safe' | 'neutral'
 
 /** Status is always conveyed by a symbol and text as well as colour. */

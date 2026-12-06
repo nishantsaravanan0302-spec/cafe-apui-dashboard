@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
+    "refresh:real-data": "node scripts/generate-real-data.mjs",
     "build": "vite build && tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",

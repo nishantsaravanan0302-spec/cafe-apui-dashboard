@@ -1,8 +1,11 @@
 import { useId, useState, type ReactNode } from 'react'
+import type { DataProvenance } from '../../model'
+import { DataSourceLabel } from '../ui'
 
 interface ChartTileProps {
   title: string
   subtitle?: string
+  source: DataProvenance
   /** Plain-language summary read by assistive technology. */
   summary: string
   readout: ReactNode
@@ -13,7 +16,7 @@ interface ChartTileProps {
 }
 
 /** A tile with a question title, a chart, a live readout line, and an accessible table alternative. */
-export function ChartTile({ title, subtitle, summary, readout, legend, table, className = '', children }: ChartTileProps) {
+export function ChartTile({ title, subtitle, source, summary, readout, legend, table, className = '', children }: ChartTileProps) {
   const [asTable, setAsTable] = useState(false)
   const headingId = useId()
   return (
@@ -23,9 +26,12 @@ export function ChartTile({ title, subtitle, summary, readout, legend, table, cl
           <h2 id={headingId} className="tile-title">{title}</h2>
           {subtitle && <p className="tile-subtitle">{subtitle}</p>}
         </div>
-        <button type="button" className="tile-toggle" aria-pressed={asTable} onClick={() => setAsTable((current) => !current)}>
-          {asTable ? 'View as chart' : 'View as table'}
-        </button>
+        <div className="tile-header-controls">
+          <DataSourceLabel source={source} />
+          <button type="button" className="tile-toggle" aria-pressed={asTable} onClick={() => setAsTable((current) => !current)}>
+            {asTable ? 'View as chart' : 'View as table'}
+          </button>
+        </div>
       </header>
       <p id={`${headingId}-summary`} className="sr-only">{summary}</p>
       {legend}

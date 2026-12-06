@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { sampleDataset, SAMPLE_REFERENCE_DATE } from './sample-data'
+import { realAndSampleDataset } from './real-data'
 import type {
   CostRoute,
   CustomerRecord,
@@ -40,7 +41,7 @@ function todayIso() {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
-export function DashboardProvider({ children, initialDataset = sampleDataset }: Readonly<{ children: ReactNode; initialDataset?: DashboardDataset }>) {
+export function DashboardProvider({ children, initialDataset = realAndSampleDataset }: Readonly<{ children: ReactNode; initialDataset?: DashboardDataset }>) {
   const [dataset, setDataset] = useState(initialDataset)
   const [referenceDate, setReferenceDate] = useState(initialDataset.isSample ? SAMPLE_REFERENCE_DATE : todayIso())
   const [thresholds, setThresholds] = useState(defaultThresholds)
@@ -51,7 +52,7 @@ export function DashboardProvider({ children, initialDataset = sampleDataset }: 
   ) {
     setDataset((current) => {
       const base = current.isSample
-        ? { ...current, isSample: false, inventory: [], customers: null, orders: null, routeCosts: null, sales: null, transferAssumptions: [], pilotMeasures: null }
+        ? { ...current, isSample: false, inventory: [], customers: null, orders: null, routeCosts: null, sales: null, realStock: null, reportedSales: null, transferAssumptions: [], pilotMeasures: null }
         : current
       if (key === 'inventory') return { ...base, inventory: rows as InventoryBatch[] }
       if (key === 'customers') return { ...base, customers: rows as CustomerRecord[] }

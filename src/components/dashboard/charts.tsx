@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, XAxis, YAxis } from 'recharts'
-import type { InventoryProductType } from '../../model'
+import type { DataProvenance, InventoryProductType } from '../../model'
 import {
   TYPE_LABEL,
   type BucketKey,
@@ -105,6 +105,7 @@ function lotsText(lots: string[]) {
 
 interface SharedChartProps {
   units: Record<InventoryProductType, string>
+  source: DataProvenance
   activeType: InventoryProductType | null
   onToggleType: (type: InventoryProductType) => void
 }
@@ -112,7 +113,7 @@ interface SharedChartProps {
 /* ---------- A: expiry buckets ---------- */
 
 export function ExpiryChart({
-  rows, selected, onSelect, units, activeType, onToggleType,
+  rows, selected, onSelect, units, source, activeType, onToggleType,
 }: SharedChartProps & { rows: BucketRow[]; selected: BucketKey | null; onSelect: (key: BucketKey) => void }) {
   const [hover, setHover] = useState<string | null>(null)
   const total = (type: InventoryProductType) => rows.reduce((sum, row) => sum + row[type], 0)
@@ -129,6 +130,7 @@ export function ExpiryChart({
       className="span-5"
       title="How soon does stock expire?"
       subtitle="Available stock by days until expiry or quality review"
+      source={source}
       summary={`Available stock by days remaining. ${rows.map(describe).join('. ')}.`}
       legend={<TypeLegend units={units} activeType={activeType} onToggle={onToggleType} />}
       readout={hovered
@@ -171,7 +173,7 @@ export function ExpiryChart({
 /* ---------- B: locations ---------- */
 
 export function LocationChart({
-  rows, selected, onSelect, units, activeType, onToggleType,
+  rows, selected, onSelect, units, source, activeType, onToggleType,
 }: SharedChartProps & { rows: LocationRow[]; selected: string | null; onSelect: (key: string) => void }) {
   const [hover, setHover] = useState<string | null>(null)
   const [percentage, setPercentage] = useState(false)
@@ -191,6 +193,7 @@ export function LocationChart({
       className="span-4"
       title="Where is the stock?"
       subtitle={percentage ? 'Share of each product type across locations' : 'Available stock by location'}
+      source={source}
       summary={`Available stock by location${percentage ? ', as a percentage of each product type' : ''}. ${rows.map(describe).join('. ')}.`}
       legend={<><div className="sales-modes" role="group" aria-label="Location stock metric"><button type="button" aria-pressed={!percentage} onClick={() => setPercentage(false)}>Quantity</button><button type="button" aria-pressed={percentage} onClick={() => setPercentage(true)}>Percentage</button></div><TypeLegend units={units} activeType={activeType} onToggle={onToggleType} /></>}
       readout={hovered
@@ -233,7 +236,7 @@ export function LocationChart({
 /* ---------- C: available vs reserved by product ---------- */
 
 export function CommitmentChart({
-  rows, selected, onSelect, units, activeType, onToggleType,
+  rows, selected, onSelect, units, source, activeType, onToggleType,
 }: SharedChartProps & { rows: ProductRow[]; selected: string | null; onSelect: (key: string) => void }) {
   const [hover, setHover] = useState<string | null>(null)
   const describe = (row: ProductRow) => `${row.label}: ${row.available} ${row.unit} available, ${row.reserved} ${row.unit} reserved`
@@ -253,6 +256,7 @@ export function CommitmentChart({
       className="span-4"
       title="How much is already committed?"
       subtitle="Available and reserved quantity by product"
+      source={source}
       summary={`Available and reserved by product. ${rows.map(describe).join('. ')}.`}
       legend={<TypeLegend units={units} activeType={activeType} onToggle={onToggleType} tint />}
       readout={hovered

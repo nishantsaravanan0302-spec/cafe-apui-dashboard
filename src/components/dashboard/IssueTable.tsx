@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import type { DashboardIssue, IssueType, Severity } from '../../model'
-import { SeverityBadge, EmptyState } from '../ui'
+import type { DashboardIssue, DataProvenance, IssueType, Severity } from '../../model'
+import { DataSourceLabel, SeverityBadge, EmptyState } from '../ui'
 
 function targetFor(issue: DashboardIssue) {
   return issue.recordKind === 'inventory'
@@ -15,7 +15,7 @@ function daysLabel(days: number | null) {
   return `${days}`
 }
 
-export function TopIssuesTile({ issues, total, expanded, onToggleAll }: { issues: DashboardIssue[]; total: number; expanded: boolean; onToggleAll: () => void }) {
+export function TopIssuesTile({ issues, total, expanded, onToggleAll, source }: { issues: DashboardIssue[]; total: number; expanded: boolean; onToggleAll: () => void; source: DataProvenance }) {
   const navigate = useNavigate()
   return (
     <section className="tile span-7" aria-labelledby="top-issues-title">
@@ -24,9 +24,9 @@ export function TopIssuesTile({ issues, total, expanded, onToggleAll }: { issues
           <h2 id="top-issues-title" className="tile-title">Which batches need attention first?</h2>
           <p className="tile-subtitle">Business-impact findings from inventory and follow-ups</p>
         </div>
-        <button type="button" className="tile-toggle" aria-expanded={expanded} aria-controls="issues-detected" onClick={onToggleAll}>
+        <div className="tile-header-controls"><DataSourceLabel source={source} /><button type="button" className="tile-toggle" aria-expanded={expanded} aria-controls="issues-detected" onClick={onToggleAll}>
           {expanded ? 'Hide all issues' : `View all issues (${total})`}
-        </button>
+        </button></div>
       </header>
       {issues.length ? (
         <div className="tile-table">

@@ -1,18 +1,18 @@
 import { filterChips, type DashboardFilters } from '../../overview'
-import type { InventoryProductType } from '../../model'
+import type { DataProvenance, InventoryProductType } from '../../model'
 
 interface SlicerBarProps {
   filters: DashboardFilters
   locations: string[]
   sourceLabel: string
-  isSample: boolean
+  source: DataProvenance
   onSet: <K extends keyof DashboardFilters>(key: K, value: DashboardFilters[K]) => void
   onRemove: (key: keyof DashboardFilters) => void
   onClear: () => void
   active: boolean
 }
 
-export function SlicerBar({ filters, locations, sourceLabel, isSample, onSet, onRemove, onClear, active }: SlicerBarProps) {
+export function SlicerBar({ filters, locations, sourceLabel, source, onSet, onRemove, onClear, active }: SlicerBarProps) {
   const chips = filterChips(filters)
   return (
     <section className="slicer-bar" aria-label="Dashboard filters">
@@ -40,7 +40,7 @@ export function SlicerBar({ filters, locations, sourceLabel, isSample, onSet, on
         </label>
         <button type="button" className="button button-subtle" onClick={onClear} disabled={!active}>Clear filters</button>
         <p className="slicer-meta">
-          <span className={`source-badge ${isSample ? 'source-sample' : 'source-upload'}`}>{sourceLabel}</span>
+          <span className={`source-badge source-${source}`}>{sourceLabel}</span>
         </p>
       </div>
       {chips.length > 0 && (

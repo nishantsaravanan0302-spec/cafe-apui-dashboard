@@ -148,4 +148,6 @@ export const sampleDataset: DashboardDataset = {
     { date: date as string, productType: 'packaged' as const, units: boxes as number, netRevenue: (boxes as number) * 240 },
     { date: date as string, productType: 'green' as const, units: bags as number, netRevenue: (bags as number) * 1350 },
   ]),
+  realStock: null,
+  reportedSales: null,
 }

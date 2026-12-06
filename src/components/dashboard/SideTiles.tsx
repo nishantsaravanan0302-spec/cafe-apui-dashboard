@@ -4,7 +4,7 @@ import { plural } from '../../format'
 import type { BuyerRow } from '../../overview'
 import type { PilotMeasures } from '../../model'
 import { pilotSummary } from '../../overview'
-import { StatusChip } from '../ui'
+import { DataSourceLabel, StatusChip } from '../ui'
 
 export function BuyerTile({ rows, demand, hasCustomers, isSample }: { rows: BuyerRow[]; demand: string[]; hasCustomers: boolean; isSample: boolean }) {
   const navigate = useNavigate()
@@ -19,6 +19,7 @@ export function BuyerTile({ rows, demand, hasCustomers, isSample }: { rows: Buye
               : 'Qualified buyer pipeline'}
           </p>
         </div>
+        <DataSourceLabel source={!hasCustomers ? 'none' : isSample ? 'sample' : 'uploaded'} />
       </header>
       {hasCustomers && rows.length ? (
         <div className="tile-table">
@@ -62,6 +63,7 @@ export function PilotStrip({ measures, isSample }: { measures: PilotMeasures | n
   ]
   return (
     <section className="pilot-strip span-12" aria-label="Pilot measures">
+      <div className="pilot-strip-heading"><strong>Pilot measures</strong><DataSourceLabel source={isSample ? 'sample' : 'none'} /></div>
       <div className="pilot-strip-grid">
         {tiles.map((tile) => (
           <div className="pilot-tile" key={tile.label}>

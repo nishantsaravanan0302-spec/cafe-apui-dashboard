@@ -5,6 +5,7 @@ import { sampleDataset } from './sample-data'
 import { DashboardProvider } from './store'
 import type { DashboardDataset } from './model'
 import { ExecutiveDashboard } from './components/dashboard/ExecutiveDashboard'
+import { realAndSampleDataset } from './real-data'
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => <a href={to} className={className}>{children}</a>,
@@ -22,6 +23,26 @@ function kpi(label: string) {
 const uploaded: DashboardDataset = { ...sampleDataset, isSample: false, sales: null, customers: null, orders: null, routeCosts: null, transferAssumptions: [], pilotMeasures: null }
 
 describe('executive overview', () => {
+  it('uses the real monthly report and real stock names alongside explicitly sample-only metrics', () => {
+    renderDashboard(realAndSampleDataset)
+    expect(screen.getByText('Real + sample data')).toBeInTheDocument()
+    expect(kpi('Reported merchandise value, latest 4 months').getByText('R$ 1.250.059,18')).toBeInTheDocument()
+    expect(kpi('Reported merchandise value, latest 4 months').getByText(/all invoice statuses · not affected by slicers/)).toBeInTheDocument()
+    expect(kpi('Reported merchandise value, latest 4 months').getByText(/Percentage comparison withheld: source period contains negative adjustments/)).toBeInTheDocument()
+    expect(kpi('Reported merchandise value, latest 4 months').queryByText(/\+93\.2%/)).not.toBeInTheDocument()
+    const reportChart = within(screen.getByRole('group', { name: 'Reported merchandise value' }))
+    fireEvent.click(reportChart.getByRole('button', { name: 'View as table' }))
+    expect(reportChart.getByRole('row', { name: /May 26 R\$ -806\.396,28/ })).toBeInTheDocument()
+    const stockChart = within(screen.getByRole('group', { name: 'Real stock by warehouse' }))
+    expect(stockChart.getByText('Real data')).toBeInTheDocument()
+    fireEvent.click(stockChart.getByRole('button', { name: 'View as table' }))
+    expect(stockChart.getByRole('columnheader', { name: 'Warehouse' })).toBeInTheDocument()
+    expect(stockChart.getAllByText('Manaus - Navegam').length).toBeGreaterThan(0)
+    expect(stockChart.getByText('Café verde Agroflorestal · CVAE-C72')).toBeInTheDocument()
+    expect(kpi('Units sold (sample)').getByText('Sample')).toBeInTheDocument()
+    expect(kpi('Stock at expiry risk (sample dates)').getByText('Sample assumptions')).toBeInTheDocument()
+  })
+
   it('shows the six key figures from sample data without the removed headline or reference date', () => {
     renderDashboard()
     expect(screen.getByRole('heading', { name: 'Executive overview', level: 1 })).toBeInTheDocument()
@@ -39,6 +60,7 @@ describe('executive overview', () => {
     expect(screen.queryByRole('heading', { name: /Blocked records|Data completeness|Stock already reserved/ })).not.toBeInTheDocument()
     expect(kpi('Overdue follow-ups').getByText('2')).toBeInTheDocument()
     expect(screen.getByText('Sample data only')).toBeInTheDocument()
+    expect([...document.querySelectorAll('.data-source-label')].map((badge) => badge.textContent)).toContain('Sample data')
     expect(screen.queryByText(/No Omie connection|About this dashboard/)).not.toBeInTheDocument()
   })
 
@@ -173,6 +195,7 @@ describe('executive overview', () => {
   it('shows empty states, never sample values, for uploaded data without customers, routes or pilot results', () => {
     renderDashboard(uploaded)
     expect(screen.getByText('Your uploaded data')).toBeInTheDocument()
+    expect([...document.querySelectorAll('.data-source-label')].map((badge) => badge.textContent)).toContain('No data')
     expect(screen.getByText(/No customer data uploaded/)).toBeInTheDocument()
     expect(screen.getByText(/No route cost data loaded/)).toBeInTheDocument()
     expect(screen.getByText('Pilot measures are not part of uploaded data.')).toBeInTheDocument()
@@ -186,6 +209,7 @@ describe('executive overview', () => {
     expect(kpi('Stock cover').getByText('n/a')).toBeInTheDocument()
     expect(screen.queryByText(/R\$ 678.150/)).not.toBeInTheDocument()
     expect(screen.getByText(/No sales history loaded/)).toBeInTheDocument()
+    expect([...document.querySelectorAll('.data-source-label')].map((element) => element.textContent)).toContain('No data')
   })
 
   it('uses no action wording', () => {

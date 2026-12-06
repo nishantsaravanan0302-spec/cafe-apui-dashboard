@@ -1,6 +1,7 @@
 export type InventoryProductType = 'packaged' | 'green'
 export type InventoryDateType = 'expiry' | 'quality-review'
 export type Severity = 'Urgent' | 'Review' | 'Info'
+export type DataProvenance = 'real' | 'sample' | 'mixed' | 'uploaded' | 'none'
 
 export interface InventoryBatch {
   lot: string
@@ -83,6 +84,21 @@ export interface SalesRecord {
   netRevenue: number | null
 }
 
+export interface RealStockProduct {
+  sku: string
+  product: string
+  family: string | null
+  locationQuantities: Record<string, number>
+}
+
+export interface ReportedSalesMonth {
+  period: string
+  merchandiseValue: number
+  sourceQuantity: number
+  negativeMerchandiseRows: number
+  negativeQuantityRows: number
+}
+
 export interface DashboardDataset {
   isSample: boolean
   inventory: InventoryBatch[]
@@ -92,6 +108,8 @@ export interface DashboardDataset {
   transferAssumptions: TransferAssumption[]
   pilotMeasures: PilotMeasures | null
   sales: SalesRecord[] | null
+  realStock: RealStockProduct[] | null
+  reportedSales: ReportedSalesMonth[] | null
 }
 
 export interface Thresholds {

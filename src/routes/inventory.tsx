@@ -61,7 +61,7 @@ function InventoryRoute() {
   return (
     <>
     <div className="page-stack" style={{ display: selectedBatch ? 'none' : undefined }}>
-      <PageHeading title="Inventory exceptions and FEFO analysis" description="Packaged coffee is assessed by expiry date; green coffee by quality-review date and cupping approval. Every finding shows the evidence behind it." />
+      <PageHeading title="Inventory exceptions and FEFO analysis" description={dataset.realStock?.length ? 'The lot dates, reserved quantities, customer orders and FEFO checks shown here are sample scenarios. The real stock workbook is summarized on Overview and does not include units, lot dates or reservations.' : 'Packaged coffee is assessed by expiry date; green coffee by quality-review date and cupping approval. Every finding shows the evidence behind it.'} />
 
       {!dataset.inventory.length ? <EmptyState>No inventory data loaded. Upload an inventory file or reset to sample data.</EmptyState> : <>
         <section className="kpi-row kpi-row-three" aria-label="Inventory key figures">

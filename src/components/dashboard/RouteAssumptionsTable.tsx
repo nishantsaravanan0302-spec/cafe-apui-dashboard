@@ -1,13 +1,13 @@
 import { Link } from '@tanstack/react-router'
 import { costPerBag, formatBRL } from '../../costs'
 import { useDashboardStore } from '../../store'
-import { EmptyState, Panel, TableFrame } from '../ui'
+import { DataSourceLabel, EmptyState, Panel, TableFrame } from '../ui'
 
 export function RouteAssumptionsTable() {
   const { dataset, updateRouteCost } = useDashboardStore()
   const routes = dataset.routeCosts
   return (
-    <Panel title="Logistics route assumptions" description={dataset.isSample ? 'Sample assumptions · edits stay in this browser session.' : 'Uploaded route values · edits stay in this browser session.'} className="span-5 overview-route-panel">
+    <Panel title="Logistics route assumptions" description="Edits stay in this browser session." action={<DataSourceLabel source={routes ? dataset.isSample ? 'sample' : 'uploaded' : 'none'} />} className="span-5 overview-route-panel">
       {routes?.length ? <TableFrame><table className="data-table route-assumptions-table">
         <thead><tr><th>Route</th><th>From → to</th><th>Freight (R$)</th><th>Bags</th><th>Handling</th><th>Transit days</th><th>Cost per bag</th></tr></thead>
         <tbody>{routes.map((route, index) => {

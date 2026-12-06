@@ -1,0 +1,697 @@
+{
+  "sourceLabel": "Real data from Café Apuí workbooks",
+  "inventory": {
+    "sourceFile": "Relatório de Estoque (1).xlsx",
+    "snapshotDate": null,
+    "unitOfMeasure": null,
+    "lotDates": null,
+    "reservedQuantities": null,
+    "locations": [
+      "Filial SP - Estoque Industrialização",
+      "Filial SP - Flor de Jambu",
+      "Filial SP - Jurere",
+      "Filial SP - Terra Adorada",
+      "Filial SP - Vila Sonia",
+      "Filial SP - Vila Sonia - Amostras grão verde",
+      "Manaus - Navegam",
+      "Manaus - Sala Adm"
+    ],
+    "negativeQuantityCells": 2,
+    "products": [
+      {
+        "sku": "CVAE-C72",
+        "product": "Café verde Agroflorestal · CVAE-C72",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Vila Sonia": 0.23
+        }
+      },
+      {
+        "sku": "CVAE-30FD2025-LT49",
+        "product": "Café verde Agroflorestal · CVAE-30FD2025-LT49",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 0.033
+        }
+      },
+      {
+        "sku": "CVAE-30142025-LT49",
+        "product": "Café verde Agroflorestal · CVAE-30142025-LT49",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 0.9334,
+          "Filial SP - Vila Sonia": -0.73,
+          "Filial SP - Vila Sonia - Amostras grão verde": 0.01874
+        }
+      },
+      {
+        "sku": "CVAE-30162025-LT49",
+        "product": "Café verde Agroflorestal · CVAE-30162025-LT49",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 0.05
+        }
+      },
+      {
+        "sku": "CVAE-30FD2025-LT18",
+        "product": "Café verde Agroflorestal · CVAE-30FD2025-LT18",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 0.1
+        }
+      },
+      {
+        "sku": "CVAE-30142025-LT18",
+        "product": "Café verde Agroflorestal · CVAE-30142025-LT18",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Vila Sonia": 0.355
+        }
+      },
+      {
+        "sku": "CVAE-30FD2025-LT21",
+        "product": "Café verde Agroflorestal · CVAE-30FD2025-LT21",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 0.066
+        }
+      },
+      {
+        "sku": "CVAE-30FD2025-LT52",
+        "product": "Café verde Agroflorestal · CVAE-30FD2025-LT52",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 0.83
+        }
+      },
+      {
+        "sku": "CVAE-30142025-LT52",
+        "product": "Café verde Agroflorestal · CVAE-30142025-LT52",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 2.4717,
+          "Filial SP - Vila Sonia": -1.8,
+          "Filial SP - Vila Sonia - Amostras grão verde": 0.0333
+        }
+      },
+      {
+        "sku": "CVAG-30BC2025",
+        "product": "Café verde Agroflorestal · CVAG-30BC2025",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Vila Sonia": 54.56
+        }
+      },
+      {
+        "sku": "CVAG-30BC2026",
+        "product": "Café verde Agroflorestal · CVAG-30BC2026",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 386.96
+        }
+      },
+      {
+        "sku": "CVOG-30BC2025",
+        "product": "Café verde Agroflorestal · CVOG-30BC2025",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 1.653334
+        }
+      },
+      {
+        "sku": "CVOG-30BC2026",
+        "product": "Café verde Agroflorestal · CVOG-30BC2026",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 41
+        }
+      },
+      {
+        "sku": "CVAS-30BC2026",
+        "product": "Café verde Agroflorestal · CVAS-30BC2026",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 69.4
+        }
+      },
+      {
+        "sku": "CVAS-30FD2026",
+        "product": "Café verde Agroflorestal · CVAS-30FD2026",
+        "family": "Matéria prima - Café verde Agroflorestal",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 4.1
+        }
+      },
+      {
+        "sku": "PRD00147",
+        "product": "Café verde Orgânico · PRD00147",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Jurere": 45
+        }
+      },
+      {
+        "sku": "CVOE-30FD2025-LT25",
+        "product": "Café verde Orgânico · CVOE-30FD2025-LT25",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 0.1
+        }
+      },
+      {
+        "sku": "CVOE-30142025-LT25",
+        "product": "Café verde Orgânico · CVOE-30142025-LT25",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 0.4134,
+          "Filial SP - Vila Sonia - Amostras grão verde": 0.0333
+        }
+      },
+      {
+        "sku": "CVOE-30162025-LT25",
+        "product": "Café verde Orgânico · CVOE-30162025-LT25",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 0.17
+        }
+      },
+      {
+        "sku": "CVAE-30142025-LT13",
+        "product": "Café verde Orgânico · CVAE-30142025-LT13",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 0.48
+        }
+      },
+      {
+        "sku": "CVAE-30162025-LT13",
+        "product": "Café verde Orgânico · CVAE-30162025-LT13",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Estoque Industrialização": 0.3
+        }
+      },
+      {
+        "sku": "CVOE-30FD2025-LT58",
+        "product": "Café verde Orgânico · CVOE-30FD2025-LT58",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 0.066
+        }
+      },
+      {
+        "sku": "CVOE-30142025-LT58",
+        "product": "Café verde Orgânico · CVOE-30142025-LT58",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Vila Sonia": 0.0367
+        }
+      },
+      {
+        "sku": "CVAP-30BC2026",
+        "product": "Café verde Orgânico · CVAP-30BC2026",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 0.8667
+        }
+      },
+      {
+        "sku": "CVAP-60BC2025",
+        "product": "Café verde Orgânico · CVAP-60BC2025",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 10.95
+        }
+      },
+      {
+        "sku": "CVOP-30BC2026",
+        "product": "Café verde Orgânico · CVOP-30BC2026",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 50.406667
+        }
+      },
+      {
+        "sku": "CVOP-60BC2025",
+        "product": "Café verde Orgânico · CVOP-60BC2025",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 2.840007
+        }
+      },
+      {
+        "sku": "CVOS-30BC2026",
+        "product": "Café verde Orgânico · CVOS-30BC2026",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Terra Adorada": 3.333334
+        }
+      },
+      {
+        "sku": "CVOS-60BC2025",
+        "product": "Café verde Orgânico · CVOS-60BC2025",
+        "family": "Matéria prima - Café verde Orgânico",
+        "locationQuantities": {
+          "Filial SP - Estoque Industrialização": 0.47,
+          "Filial SP - Terra Adorada": 10.643334
+        }
+      },
+      {
+        "sku": "PRD00140",
+        "product": "CAIXA C/ 100 UN. SACHE - DRIP COFFEE AGRO 1KG",
+        "family": "Produto acabado - Atacado",
+        "locationQuantities": {
+          "Filial SP - Vila Sonia": 1
+        }
+      },
+      {
+        "sku": "PRD00141",
+        "product": "CAIXA C/ 12 UN. DISPLAY - DRIP COFFEE AGRO 1,2KG",
+        "family": "Produto acabado - Atacado",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 7,
+          "Filial SP - Vila Sonia": 12,
+          "Manaus - Navegam": 18,
+          "Manaus - Sala Adm": 1
+        }
+      },
+      {
+        "sku": "120",
+        "product": "CAIXA C/ 12 UN. DISPLAY - DRIP COFFEE ORGÂNICO 1,2KG",
+        "family": "Produto acabado - Atacado",
+        "locationQuantities": {
+          "Filial SP - Vila Sonia": 1,
+          "Manaus - Navegam": 1,
+          "Manaus - Sala Adm": 1
+        }
+      },
+      {
+        "sku": "21",
+        "product": "CAIXA C/ 16 un. - CAFE APUÍ ORGANICO GRÃO TORRADO 250G",
+        "family": "Produto acabado - Atacado",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 18,
+          "Filial SP - Vila Sonia": 28,
+          "Manaus - Navegam": 55
+        }
+      },
+      {
+        "sku": "1",
+        "product": "CAIXA C/ 18 UN. - CAFE APUÍ ORGANICO TORRADO E MOÍDO 250G",
+        "family": "Produto acabado - Atacado",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 5,
+          "Filial SP - Terra Adorada": 56,
+          "Filial SP - Vila Sonia": 42,
+          "Manaus - Navegam": 65
+        }
+      },
+      {
+        "sku": "2",
+        "product": "CAIXA C/ 20 un. - CAFÉ APUÍ AGROFLORESTAL TORRADO E MOÍDO 250G",
+        "family": "Produto acabado - Atacado",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 6,
+          "Filial SP - Vila Sonia": 95,
+          "Manaus - Navegam": 112,
+          "Manaus - Sala Adm": 1
+        }
+      },
+      {
+        "sku": "31",
+        "product": "CAIXA C/ 5 un. - CAFE APUÍ AGROFLORESTAL TORRADO E MOÍDO. 1KG.",
+        "family": "Produto acabado - Atacado",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 3,
+          "Filial SP - Vila Sonia": 1,
+          "Manaus - Navegam": 27
+        }
+      },
+      {
+        "sku": "30",
+        "product": "CAIXA C/ 5 un. - CAFE APUÍ ORGANICO EM GRÃO TORRADO. 1KG.",
+        "family": "Produto acabado - Atacado",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 1,
+          "Filial SP - Vila Sonia": 2,
+          "Manaus - Navegam": 1
+        }
+      },
+      {
+        "sku": "PRD00145",
+        "product": "DISPLAY C/ 10 UN. SACHÊS - DRIP COFFEE AGRO 100G",
+        "family": "Produto acabado - Atacado",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 2,
+          "Filial SP - Vila Sonia": 6,
+          "Manaus - Navegam": 4,
+          "Manaus - Sala Adm": 10
+        }
+      },
+      {
+        "sku": "7",
+        "product": "DISPLAY C/ 10 UN. SACHÊS - DRIP COFFEE ORGÂNICO 100G",
+        "family": "Produto acabado - Atacado",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 6,
+          "Filial SP - Vila Sonia": 11,
+          "Manaus - Navegam": 6,
+          "Manaus - Sala Adm": 4
+        }
+      },
+      {
+        "sku": "80",
+        "product": "MICROLOTE CAMAIÚ - FRUTAS VERMELHAS 150G GRÃO TORRADO",
+        "family": "Produto acabado - Atacado",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 55,
+          "Filial SP - Vila Sonia": 96,
+          "Manaus - Navegam": 89
+        }
+      },
+      {
+        "sku": "PRD00126",
+        "product": "MICROLOTE JUMA - CHOCOLATE 150G GRÃO TORRADO",
+        "family": "Produto acabado - Atacado",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 46,
+          "Filial SP - Vila Sonia": 98,
+          "Manaus - Navegam": 60
+        }
+      },
+      {
+        "sku": "81",
+        "product": "MICROLOTE MURERU - EXÓTICO 150G GRÃO TORRADO",
+        "family": "Produto acabado - Atacado",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 42,
+          "Filial SP - Vila Sonia": 2,
+          "Manaus - Navegam": 21
+        }
+      },
+      {
+        "sku": "46",
+        "product": "ECOBAG",
+        "family": "Produto Acabado - Varejo",
+        "locationQuantities": {
+          "Manaus - Sala Adm": 9
+        }
+      },
+      {
+        "sku": "36",
+        "product": "PACOTE 1KG CAFÉ APUÍ AGROFLORESTAL TORRADO E MOÍDO",
+        "family": "Produto Acabado - Varejo",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 19,
+          "Filial SP - Vila Sonia": 7,
+          "Manaus - Navegam": 4
+        }
+      },
+      {
+        "sku": "42",
+        "product": "PACOTE 1KG CAFÉ APUÍ ORGÂNICO GRÃO TORRADO",
+        "family": "Produto Acabado - Varejo",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 57,
+          "Filial SP - Vila Sonia": 2
+        }
+      },
+      {
+        "sku": "35",
+        "product": "PACOTE 1KG CAFÉ APUÍ ORGÂNICO TORRADO E MOÍDO",
+        "family": "Produto Acabado - Varejo",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 6,
+          "Filial SP - Vila Sonia": 1
+        }
+      },
+      {
+        "sku": "4",
+        "product": "PACOTE 250G CAFÉ APUÍ AGROFLORESTAL TORRADO E MOÍDO",
+        "family": "Produto Acabado - Varejo",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 141,
+          "Filial SP - Vila Sonia": 26,
+          "Manaus - Navegam": 5,
+          "Manaus - Sala Adm": 152
+        }
+      },
+      {
+        "sku": "38",
+        "product": "PACOTE 250G CAFÉ APUÍ ORGANICO GRÃO TORRADO",
+        "family": "Produto Acabado - Varejo",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 124,
+          "Filial SP - Vila Sonia": 13
+        }
+      },
+      {
+        "sku": "6",
+        "product": "PACOTE 250G CAFÉ APUÍ ORGANICO TORRADO E MOÍDO",
+        "family": "Produto Acabado - Varejo",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 54,
+          "Manaus - Navegam": 12
+        }
+      },
+      {
+        "sku": "PRD00144",
+        "product": "SACHÊ DRIP COFFEE AGRO 10G",
+        "family": "Produto Acabado - Varejo",
+        "locationQuantities": {
+          "Filial SP - Vila Sonia": 26,
+          "Manaus - Sala Adm": 8
+        }
+      },
+      {
+        "sku": "PRD00002",
+        "product": "SACHÊ DRIP COFFEE ORGÂNICO 10G",
+        "family": "Produto Acabado - Varejo",
+        "locationQuantities": {
+          "Filial SP - Flor de Jambu": 32,
+          "Filial SP - Vila Sonia": 42,
+          "Manaus - Sala Adm": 3
+        }
+      }
+    ]
+  },
+  "sales": {
+    "sourceFile": "Relatório de Venda por Produto_Janeiro24 até Outubro26 (1).xlsx",
+    "grain": "monthly",
+    "amountField": "Total de Mercadoria",
+    "statusFilter": [
+      "Devolvido",
+      "Devolvido Parcialmente",
+      "Denegado",
+      "Autorizado",
+      "Rejeitado",
+      "Inutilizado"
+    ],
+    "includesReturnsAndOtherStatuses": true,
+    "monthly": [
+      {
+        "period": "2024-06",
+        "merchandiseValue": 1348.1999999999998,
+        "sourceQuantity": 22,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2024-07",
+        "merchandiseValue": 123661.20000000001,
+        "sourceQuantity": 424,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2024-08",
+        "merchandiseValue": 194728.88,
+        "sourceQuantity": 556,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2024-09",
+        "merchandiseValue": 104938.38,
+        "sourceQuantity": 400,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2024-10",
+        "merchandiseValue": 180975.59999999998,
+        "sourceQuantity": 266,
+        "negativeMerchandiseRows": 3,
+        "negativeQuantityRows": 3
+      },
+      {
+        "period": "2024-11",
+        "merchandiseValue": 89745,
+        "sourceQuantity": 486,
+        "negativeMerchandiseRows": 1,
+        "negativeQuantityRows": 1
+      },
+      {
+        "period": "2024-12",
+        "merchandiseValue": 74420.9,
+        "sourceQuantity": 396,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2025-01",
+        "merchandiseValue": 124825.68,
+        "sourceQuantity": 572,
+        "negativeMerchandiseRows": 2,
+        "negativeQuantityRows": 2
+      },
+      {
+        "period": "2025-02",
+        "merchandiseValue": 110049.6,
+        "sourceQuantity": 1180,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2025-03",
+        "merchandiseValue": 277273.80000000005,
+        "sourceQuantity": 790,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2025-04",
+        "merchandiseValue": 99383.41999999998,
+        "sourceQuantity": 362.7,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2025-05",
+        "merchandiseValue": 87551.58,
+        "sourceQuantity": 298.511,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2025-06",
+        "merchandiseValue": 94137.44,
+        "sourceQuantity": 315.5,
+        "negativeMerchandiseRows": 1,
+        "negativeQuantityRows": 1
+      },
+      {
+        "period": "2025-07",
+        "merchandiseValue": 206832.89999999997,
+        "sourceQuantity": 556.8,
+        "negativeMerchandiseRows": 1,
+        "negativeQuantityRows": 1
+      },
+      {
+        "period": "2025-08",
+        "merchandiseValue": 111990.1,
+        "sourceQuantity": 610,
+        "negativeMerchandiseRows": 4,
+        "negativeQuantityRows": 4
+      },
+      {
+        "period": "2025-09",
+        "merchandiseValue": 129944.79999999999,
+        "sourceQuantity": 378,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2025-10",
+        "merchandiseValue": 240479.59999999998,
+        "sourceQuantity": 522.5,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2025-11",
+        "merchandiseValue": 144486.28000000003,
+        "sourceQuantity": 592,
+        "negativeMerchandiseRows": 1,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2025-12",
+        "merchandiseValue": 147559.5,
+        "sourceQuantity": 462,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2026-01",
+        "merchandiseValue": 172759.18000000002,
+        "sourceQuantity": 2181,
+        "negativeMerchandiseRows": 1,
+        "negativeQuantityRows": 1
+      },
+      {
+        "period": "2026-02",
+        "merchandiseValue": 135282.18,
+        "sourceQuantity": 251.5002,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2026-03",
+        "merchandiseValue": 266259.72,
+        "sourceQuantity": 1280.6318,
+        "negativeMerchandiseRows": 1,
+        "negativeQuantityRows": 1
+      },
+      {
+        "period": "2026-04",
+        "merchandiseValue": 930660.8600000001,
+        "sourceQuantity": 577,
+        "negativeMerchandiseRows": 2,
+        "negativeQuantityRows": 2
+      },
+      {
+        "period": "2026-05",
+        "merchandiseValue": -806396.28,
+        "sourceQuantity": 128.32,
+        "negativeMerchandiseRows": 6,
+        "negativeQuantityRows": 5
+      },
+      {
+        "period": "2026-06",
+        "merchandiseValue": 256474.24000000005,
+        "sourceQuantity": 3356,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2026-07",
+        "merchandiseValue": 256081.34,
+        "sourceQuantity": 1132,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2026-08",
+        "merchandiseValue": 218786.64,
+        "sourceQuantity": 759.86,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      },
+      {
+        "period": "2026-09",
+        "merchandiseValue": 326252.98,
+        "sourceQuantity": 2885.66,
+        "negativeMerchandiseRows": 3,
+        "negativeQuantityRows": 3
+      },
+      {
+        "period": "2026-10",
+        "merchandiseValue": 448938.22,
+        "sourceQuantity": 2851.1799999999994,
+        "negativeMerchandiseRows": 0,
+        "negativeQuantityRows": 0
+      }
+    ]
+  }
+}
