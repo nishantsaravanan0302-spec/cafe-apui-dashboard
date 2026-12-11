@@ -14,6 +14,10 @@ function rowsFrom(path) {
   return XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true })
 }
 
+function isTotalRow(row) {
+  return /^total(?:\s|$)/i.test(String(row[0] ?? '').trim())
+}
+
 const monthNumber = new Map([
   ['janeiro', '01'], ['fevereiro', '02'], ['março', '03'], ['abril', '04'],
   ['maio', '05'], ['junho', '06'], ['julho', '07'], ['agosto', '08'],
@@ -35,7 +39,7 @@ const reportedSales = reportMonthColumns.map(({ column, period }) => {
   let negativeMerchandiseRows = 0
   let negativeQuantityRows = 0
   for (const row of salesRows.slice(9)) {
-    if (!String(row[0] ?? '').trim()) continue
+    if (!String(row[0] ?? '').trim() || isTotalRow(row)) continue
     const merchandise = Number(row[column]) || 0
     const quantity = Number(row[column + 60]) || 0
     merchandiseValue += merchandise
@@ -52,6 +56,7 @@ const locations = stockHeaders.slice(3).map((value) => String(value).trim()).fil
 const stockCodes = new Set(stockRows.slice(9).map((row) => String(row[2] ?? '').trim()).filter(Boolean))
 const commercialNamesByCode = new Map()
 for (const row of salesRows.slice(9)) {
+  if (isTotalRow(row)) continue
   const match = String(row[0] ?? '').trim().match(/^([A-Za-z0-9]+)\s*-\s*(.+)$/)
   if (match && stockCodes.has(match[1])) commercialNamesByCode.set(match[1], match[2].trim())
 }
@@ -62,7 +67,7 @@ for (const row of stockRows.slice(9)) {
   const sku = String(row[2] ?? '').trim()
   const description = String(row[1] ?? '').trim()
   const rowFamily = String(row[0] ?? '').trim()
-  if (rowFamily.toLowerCase() === 'total geral') break
+  if (isTotalRow(row)) break
   if (rowFamily) family = rowFamily
   if (!sku || !description) continue
   const isRawCoffee = /mat[eé]ria prima.*caf[eé] verde/i.test(family)
